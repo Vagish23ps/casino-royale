@@ -42,22 +42,22 @@ export const LeaderboardRow = React.memo(function LeaderboardRow({
     <div
       key={teamId}
       className={cn(
-        "h-14 sm:h-16 flex items-center justify-between px-3.5 sm:px-4 rounded-xl border border-white/10 bg-[#130b14]/85 hover:border-gold/50 hover:bg-[#1c0f1c]/90 transition-all duration-300 shadow-sm relative",
-        shiftInfo && "border-gold/60 bg-gold/10",
+        "h-14 sm:h-16 flex items-center justify-between px-3.5 sm:px-4 rounded-xl obsidian-standings-row-frame bg-[#140c10]/85 backdrop-blur-md hover:bg-[#1c0c12]/90 transition-all duration-300 relative",
+        shiftInfo && "obsidian-rank-shuffle bg-[#21070D]/85",
         itemClass
       )}
     >
       {/* Fixed Stationary Rank Badge & Shift Indicator */}
       <div className="flex items-center gap-2.5 shrink-0 z-10">
-        <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-black/85 border border-gold/40 text-xs sm:text-sm font-mono font-bold text-gold-bright shrink-0 shadow-sm">
+        <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#09080B]/95 border-solid border border-[#E06B80] text-sm sm:text-base font-obsidian-condensed font-semibold text-[#F7F5F2] shrink-0 shadow-sm">
           #{rank}
         </span>
 
         {shiftInfo && (
           <span
             className={cn(
-              "flex items-center gap-0.5 text-[10px] sm:text-xs font-bold shrink-0 animate-bounce",
-              shiftInfo.direction === "up" ? "text-emerald-400" : "text-casino-red"
+              "flex items-center gap-0.5 text-[10px] sm:text-xs font-bold shrink-0",
+              shiftInfo.direction === "up" ? "text-emerald-400" : "text-[#D51E3A]"
             )}
           >
             {shiftInfo.direction === "up" ? (

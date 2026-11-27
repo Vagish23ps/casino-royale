@@ -15,33 +15,26 @@ export interface SlotScoreReelProps {
   onSettled?: () => void;
 }
 
-// Exactly 10 digits per reel strip
-const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-
-interface SingleDigitReelProps {
+interface SingleFlipDigitProps {
   targetDigit: number;
   isSpinning: boolean;
   settleDelayMs: number;
   variant: "champion" | "silver" | "bronze" | "standard";
+  isLastDigit: boolean;
   onSettled?: () => void;
 }
 
-const SingleDigitReel = React.memo(function SingleDigitReel({
+const SingleFlipDigit = React.memo(function SingleFlipDigit({
   targetDigit,
   isSpinning,
   settleDelayMs,
   variant,
+  isLastDigit,
   onSettled,
-}: SingleDigitReelProps) {
-  const [prevIsSpinning, setPrevIsSpinning] = useState(isSpinning);
-  const [isSettling, setIsSettling] = useState(false);
-  const [isSettled, setIsSettled] = useState(false);
-
-  if (isSpinning !== prevIsSpinning) {
-    setPrevIsSpinning(isSpinning);
-    setIsSettling(false);
-    setIsSettled(false);
-  }
+}: SingleFlipDigitProps) {
+  const [displayDigit, setDisplayDigit] = useState<number>(targetDigit);
+  const [isFlipping, setIsFlipping] = useState<boolean>(false);
+  const [flipKey, setFlipKey] = useState<number>(0);
 
   const settleDurationMs = 420;
 
@@ -50,33 +43,57 @@ const SingleDigitReel = React.memo(function SingleDigitReel({
     onSettledRef.current = onSettled;
   }, [onSettled]);
 
+  const settledFiredRef = useRef(false);
+
+  // Sync displayDigit when idle
+  useEffect(() => {
+    if (!isSpinning) {
+      setDisplayDigit(targetDigit);
+      setIsFlipping(false);
+    }
+  }, [isSpinning, targetDigit]);
+
   useEffect(() => {
     if (!isSpinning) {
       return;
     }
 
+    settledFiredRef.current = false;
+    setIsFlipping(false);
+
+    // Subtle pre-settle digit cycling during the stagger window
+    let cycleTick = 0;
+    const cycleInterval = setInterval(() => {
+      cycleTick++;
+      setDisplayDigit((targetDigit + cycleTick) % 10);
+    }, 95);
+
     let lockTimer: ReturnType<typeof setTimeout> | null = null;
 
     const settleTimer = setTimeout(() => {
-      setIsSettling(true);
+      clearInterval(cycleInterval);
+      setDisplayDigit(targetDigit);
+      setIsFlipping(true);
+      setFlipKey((k) => k + 1);
 
       lockTimer = setTimeout(() => {
-        setIsSettled(true);
+        setIsFlipping(false);
         casinoSound.playSlotReelLock();
-        onSettledRef.current?.();
+        if (isLastDigit && !settledFiredRef.current) {
+          settledFiredRef.current = true;
+          onSettledRef.current?.();
+        }
       }, settleDurationMs);
     }, settleDelayMs);
 
     return () => {
+      clearInterval(cycleInterval);
       clearTimeout(settleTimer);
       if (lockTimer) clearTimeout(lockTimer);
     };
-  }, [isSpinning, settleDelayMs, targetDigit]);
+  }, [isSpinning, settleDelayMs, targetDigit, isLastDigit]);
 
-  const isLocked = !isSpinning || isSettling || isSettled;
-  const isFastSpinning = isSpinning && !isSettling && !isSettled;
-
-  // Viewport dimensions by variant
+  // Responsive viewport dimensions by variant
   const cellWidth = {
     champion: "w-10 sm:w-13 lg:w-16",
     silver: "w-8.5 sm:w-11 lg:w-13",
@@ -91,13 +108,6 @@ const SingleDigitReel = React.memo(function SingleDigitReel({
     standard: "h-9 sm:h-10 lg:h-11",
   }[variant];
 
-  const fontColor = {
-    champion: "text-[#f7dc87]",
-    silver: "text-[#f8f9fa]",
-    bronze: "text-[#ffb399]",
-    standard: "text-[#f7dc87]",
-  }[variant];
-
   const fontSizes = {
     champion: "text-3xl sm:text-5xl lg:text-6xl",
     silver: "text-2xl sm:text-4xl lg:text-5xl",
@@ -105,63 +115,43 @@ const SingleDigitReel = React.memo(function SingleDigitReel({
     standard: "text-lg sm:text-xl lg:text-2xl",
   }[variant];
 
-  // Moving strip uses crisp GPU-compositing text drop shadow; locked settled digits display full metallic glow
-  const textGlow = {
-    champion: isLocked
-      ? "drop-shadow-[0_2px_12px_rgba(240,200,90,0.75)]"
-      : "drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]",
-    silver: isLocked
-      ? "drop-shadow-[0_2px_10px_rgba(255,255,255,0.4)]"
-      : "drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]",
-    bronze: isLocked
-      ? "drop-shadow-[0_2px_10px_rgba(192,57,43,0.5)]"
-      : "drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]",
-    standard: isLocked
-      ? "drop-shadow-[0_1px_6px_rgba(240,200,90,0.4)]"
-      : "drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]",
+  const digitDivider = {
+    champion: "border-white/10",
+    silver: "border-white/10",
+    bronze: "border-white/10",
+    standard: "border-[#E06B80]/45",
   }[variant];
+
+  const isUpdating = isSpinning;
 
   return (
     <div
       className={cn(
-        "relative overflow-hidden flex items-center justify-center border-r border-white/10 last:border-r-0 select-none shrink-0",
+        "relative overflow-hidden flex items-center justify-center border-r last:border-r-0 select-none shrink-0 bg-[#09090d]",
+        digitDivider,
         cellWidth,
         cellHeight
       )}
     >
-      {/* 3D Cylindrical Shadow Over Viewport Aperture */}
-      <div className="absolute inset-0 pointer-events-none z-10 shadow-[inset_0_7px_8px_-2px_rgba(0,0,0,0.95),inset_0_-7px_8px_-2px_rgba(0,0,0,0.95)]" />
+      {/* Split-flap center hinge hairline & subtle inner depth */}
+      <div className="absolute inset-x-0 top-1/2 h-px bg-black/75 z-10 pointer-events-none" />
+      <div className="absolute inset-x-0 top-[calc(50%+1px)] h-px bg-white/[0.05] z-10 pointer-events-none" />
+      <div className="absolute inset-0 pointer-events-none z-10 shadow-[inset_0_4px_8px_rgba(0,0,0,0.75),inset_0_-4px_8px_rgba(0,0,0,0.75)]" />
 
-      {/* Reel Digit Strip Track: Height is 100% of Viewport, hardware composited */}
-      <div
+      {/* 3D Digital Flip Digit */}
+      <span
+        key={flipKey}
         className={cn(
-          "absolute inset-x-0 top-0 flex flex-col items-center will-change-transform",
-          isFastSpinning && "animate-slot-spin-fast"
+          "relative z-0 flex items-center justify-center leading-none select-none font-black font-mono tabular-nums transition-colors duration-200",
+          fontSizes,
+          isUpdating
+            ? "text-[#ffd4dc] drop-shadow-[0_0_12px_rgba(213,30,56,0.75)]"
+            : "text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]",
+          isFlipping && "obsidian-score-flip"
         )}
-        style={{
-          height: "100%", // Exactly 1 viewport height
-          transform: isLocked ? `translate3d(0, -${targetDigit * 100}%, 0)` : undefined,
-          transition:
-            isSettling && !isSettled
-              ? `transform ${settleDurationMs}ms cubic-bezier(0.16, 1, 0.3, 1)`
-              : "none",
-        }}
       >
-        {DIGITS.map((d) => (
-          <div
-            key={d}
-            className={cn(
-              "w-full h-full flex items-center justify-center shrink-0 leading-none select-none font-black font-mono tabular-nums",
-              fontSizes,
-              fontColor,
-              textGlow
-            )}
-            style={{ height: "100%" }}
-          >
-            {d}
-          </div>
-        ))}
-      </div>
+        {displayDigit}
+      </span>
     </div>
   );
 });
@@ -176,7 +166,7 @@ export const SlotScoreReel = React.memo(function SlotScoreReel({
   showDelta = true,
   onSettled,
 }: SlotScoreReelProps) {
-  const [windowFlash, setWindowFlash] = useState(false);
+  const [settleHighlight, setSettleHighlight] = useState(false);
 
   // Parse value into character array (handles integers, decimals, and negative scores)
   const isNegative = value < 0;
@@ -199,28 +189,37 @@ export const SlotScoreReel = React.memo(function SlotScoreReel({
       return;
     }
 
-    // Schedule subtle bezel highlight right after the last digit locks
-    const lastDigitDelay = staggerDelay + (digitIndices.length - 1) * 220 + 420;
+    // Subtle crimson confirmation glow right after the last digit settles
+    const lastDigitDelay = staggerDelay + Math.max(0, digitIndices.length - 1) * 160 + 420;
+    let clearTimer: ReturnType<typeof setTimeout> | null = null;
     const flashTimer = setTimeout(() => {
-      setWindowFlash(true);
-      setTimeout(() => setWindowFlash(false), 1200);
-    }, lastDigitDelay + 50);
+      setSettleHighlight(true);
+      clearTimer = setTimeout(() => setSettleHighlight(false), 900);
+    }, lastDigitDelay + 40);
 
-    return () => clearTimeout(flashTimer);
+    return () => {
+      clearTimeout(flashTimer);
+      if (clearTimer) clearTimeout(clearTimer);
+    };
   }, [isSpinning, staggerDelay, digitIndices.length]);
 
   const frameBezel = {
     champion:
-      "border-2 sm:border-[3px] border-[#f0c85a] bg-gradient-to-b from-[#261706] via-[#100903] to-[#050201] shadow-[0_0_28px_rgba(240,200,90,0.4),inset_0_2px_10px_rgba(240,200,90,0.3)]",
+      "border-2 border-[#C6A15B] bg-[#09080B]/92 shadow-[0_0_22px_rgba(198,161,91,0.32),0_0_16px_rgba(181,30,57,0.3),inset_0_1px_6px_rgba(240,209,138,0.16)]",
     silver:
-      "border-2 border-slate-300/85 bg-gradient-to-b from-[#181d26] via-[#0c1016] to-[#040608] shadow-[0_0_20px_rgba(148,163,184,0.3),inset_0_2px_8px_rgba(255,255,255,0.25)]",
+      "border-[1.5px] border-[#C8CDD5]/85 bg-[#09080B]/92 shadow-[0_0_16px_rgba(200,205,213,0.22),inset_0_1px_6px_rgba(247,245,242,0.1)]",
     bronze:
-      "border-2 border-casino-red/85 bg-gradient-to-b from-[#260a0e] via-[#120406] to-[#050102] shadow-[0_0_20px_rgba(192,57,43,0.35),inset_0_2px_8px_rgba(192,57,43,0.3)]",
-    standard:
-      "border border-gold/50 bg-gradient-to-b from-[#180e15] via-[#0c050a] to-[#040203] shadow-[0_0_12px_rgba(212,168,67,0.2),inset_0_2px_6px_rgba(0,0,0,0.85)]",
+      "border-[1.5px] border-[#CD7F32]/85 bg-[#09080B]/92 shadow-[0_0_16px_rgba(205,127,50,0.24),inset_0_1px_6px_rgba(226,167,111,0.1)]",
+    standard: "obsidian-score-frame-standard bg-[#09080B]/94",
   }[variant];
 
-  // Extra width/height styling for minus and decimal dot cells
+  const nonDigitDivider = {
+    champion: "border-white/10",
+    silver: "border-white/10",
+    bronze: "border-white/10",
+    standard: "border-[#E06B80]/45",
+  }[variant];
+
   const nonDigitCellHeight = {
     champion: "h-14 sm:h-18 lg:h-22",
     silver: "h-12 sm:h-15 lg:h-17",
@@ -229,7 +228,6 @@ export const SlotScoreReel = React.memo(function SlotScoreReel({
   }[variant];
 
   let currentDigitCount = 0;
-
   const isRowVariant = variant === "standard";
 
   return (
@@ -240,14 +238,14 @@ export const SlotScoreReel = React.memo(function SlotScoreReel({
         className
       )}
     >
-      {/* Point Difference / Delta Badge (positioned to the left of the score reel in leaderboard rows) */}
+      {/* Positive / Negative Delta Badge (Row Variant) */}
       {showDelta && delta !== null && delta !== 0 && isRowVariant && (
         <div
           className={cn(
-            "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-mono font-bold tracking-wider uppercase border shadow-sm animate-bounce shrink-0",
+            "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-mono font-bold tracking-wider uppercase border shadow-sm animate-obsidian-delta shrink-0",
             delta > 0
-              ? "bg-emerald-950/90 text-emerald-300 border-emerald-500/70 shadow-emerald-900/40"
-              : "bg-red-950/90 text-red-300 border-red-500/70 shadow-red-900/40"
+              ? "bg-emerald-950/90 text-emerald-300 border-emerald-500/60"
+              : "bg-red-950/90 text-red-300 border-[#D51E3A]/75"
           )}
         >
           <span>{delta > 0 ? "▲" : "▼"}</span>
@@ -255,27 +253,30 @@ export const SlotScoreReel = React.memo(function SlotScoreReel({
         </div>
       )}
 
-      {/* 1. Mechanical Slot Machine Reel Window */}
+      {/* Digital Flip-Counter Window */}
       <div
         className={cn(
-          "relative flex items-center rounded-xl sm:rounded-2xl overflow-hidden p-0.5 sm:p-1 transition-all duration-500 shrink-0",
+          "relative flex items-center rounded-xl sm:rounded-2xl overflow-hidden p-0.5 sm:p-1 transition-all duration-300 shrink-0",
           frameBezel,
-          windowFlash && "ring-4 ring-gold-bright shadow-[0_0_45px_rgba(240,200,90,0.9)] scale-105"
+          isSpinning && "border-[#D51E38] shadow-[0_0_26px_rgba(213,30,56,0.55)]",
+          settleHighlight && "ring-2 ring-[#F0D18A]/75 shadow-[0_0_32px_rgba(213,30,56,0.65)]"
         )}
       >
-        {/* Glass reflection angle */}
-        <div className="absolute inset-0 bg-gradient-to-br from-white/16 via-transparent to-black/40 pointer-events-none z-20" />
+        {/* Subtle top specular glass edge */}
+        <div className="absolute inset-0 bg-gradient-to-b from-white/[0.06] via-transparent to-black/35 pointer-events-none z-20" />
 
-        {/* Render each character in sequence */}
         {characters.map((char, idx) => {
           if (char === "-") {
             return (
               <div
                 key={idx}
                 className={cn(
-                  "flex items-center justify-center font-mono font-black text-casino-red px-1 shrink-0 border-r border-white/10 select-none",
+                  "flex items-center justify-center font-mono font-black text-red-400 px-1 shrink-0 border-r select-none bg-[#09090d]",
+                  nonDigitDivider,
                   nonDigitCellHeight,
-                  variant === "champion" ? "text-2xl sm:text-4xl lg:text-5xl w-6 sm:w-8 lg:w-10" : "text-xl sm:text-3xl w-5 sm:w-6 lg:w-8"
+                  variant === "champion"
+                    ? "text-2xl sm:text-4xl lg:text-5xl w-6 sm:w-8 lg:w-10"
+                    : "text-xl sm:text-3xl w-5 sm:w-6 lg:w-8"
                 )}
               >
                 -
@@ -288,9 +289,12 @@ export const SlotScoreReel = React.memo(function SlotScoreReel({
               <div
                 key={idx}
                 className={cn(
-                  "flex items-end justify-center font-mono font-black text-gold pb-1.5 sm:pb-2.5 px-0.5 shrink-0 border-r border-white/10 select-none",
+                  "flex items-end justify-center font-mono font-black text-white/85 pb-1.5 sm:pb-2.5 px-0.5 shrink-0 border-r select-none bg-[#09090d]",
+                  nonDigitDivider,
                   nonDigitCellHeight,
-                  variant === "champion" ? "text-2xl sm:text-4xl lg:text-5xl w-4 sm:w-6" : "text-xl sm:text-3xl w-3 sm:w-4"
+                  variant === "champion"
+                    ? "text-2xl sm:text-4xl lg:text-5xl w-4 sm:w-6"
+                    : "text-xl sm:text-3xl w-3 sm:w-4"
                 )}
               >
                 .
@@ -304,26 +308,27 @@ export const SlotScoreReel = React.memo(function SlotScoreReel({
           const isLastDigit = thisDigitOrder === digitIndices.length - 1;
 
           return (
-            <SingleDigitReel
+            <SingleFlipDigit
               key={idx}
               targetDigit={digitVal}
               isSpinning={isSpinning}
-              settleDelayMs={staggerDelay + thisDigitOrder * 220}
+              settleDelayMs={staggerDelay + thisDigitOrder * 160}
               variant={variant}
+              isLastDigit={isLastDigit}
               onSettled={isLastDigit ? onSettled : undefined}
             />
           );
         })}
       </div>
 
-      {/* Point Difference / Delta Badge (positioned underneath the score reel for podium cards) */}
+      {/* Positive / Negative Delta Badge (Podium Variants) */}
       {showDelta && delta !== null && delta !== 0 && !isRowVariant && (
         <div
           className={cn(
-            "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-mono font-bold tracking-wider uppercase border shadow-md animate-bounce shrink-0 mt-1",
+            "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-mono font-bold tracking-wider uppercase border shadow-md animate-obsidian-delta shrink-0 mt-1",
             delta > 0
-              ? "bg-emerald-950/90 text-emerald-300 border-emerald-500/70 shadow-emerald-900/40"
-              : "bg-red-950/90 text-red-300 border-red-500/70 shadow-red-900/40"
+              ? "bg-emerald-950/90 text-emerald-300 border-emerald-500/60"
+              : "bg-red-950/90 text-red-300 border-[#D51E3A]/75"
           )}
         >
           <span>{delta > 0 ? "▲" : "▼"}</span>

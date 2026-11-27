@@ -5,7 +5,6 @@ import Image from "next/image";
 import {
   Crown,
   Maximize,
-  Minimize,
   Volume2,
   VolumeX,
   FastForward,
@@ -36,6 +35,7 @@ type LiveScoreboardProps = {
   initialLeaderboard: LeaderboardEntry[];
   isPublicView?: boolean;
   headingFontClassName?: string;
+  condensedFontVariableClassName?: string;
 };
 
 type RankShiftInfo = {
@@ -114,6 +114,7 @@ export function LiveScoreboard({
   initialLeaderboard,
   isPublicView = false,
   headingFontClassName,
+  condensedFontVariableClassName,
 }: LiveScoreboardProps) {
   const [event, setEvent] = useState<Event | null>(initialEvent);
   const eventId = event?.id || initialEvent?.id || null;
@@ -1037,11 +1038,35 @@ export function LiveScoreboard({
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
-      setIsFullscreen(true);
     } else {
       document.exitFullscreen().catch(() => {});
-      setIsFullscreen(false);
     }
+  }, []);
+
+  // Track both Fullscreen API (F / Escape) and native browser presentation mode (F11)
+  useEffect(() => {
+    const syncFullscreenState = () => {
+      const isDomFullscreen = Boolean(document.fullscreenElement);
+      const isMediaFullscreen =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(display-mode: fullscreen)").matches;
+      const isViewportFullscreen =
+        typeof window.screen !== "undefined" &&
+        window.screen.width > 0 &&
+        window.screen.height > 0 &&
+        Math.abs(window.innerWidth - window.screen.width) <= 2 &&
+        Math.abs(window.innerHeight - window.screen.height) <= 2;
+
+      setIsFullscreen(isDomFullscreen || isMediaFullscreen || isViewportFullscreen);
+    };
+
+    syncFullscreenState();
+    document.addEventListener("fullscreenchange", syncFullscreenState);
+    window.addEventListener("resize", syncFullscreenState);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreenState);
+      window.removeEventListener("resize", syncFullscreenState);
+    };
   }, []);
 
   // Keyboard shortcut listener ('F' key for projector presentation mode)
@@ -1127,11 +1152,16 @@ export function LiveScoreboard({
   const pillStatus = getPillStatus();
 
   return (
-    <div className="h-screen w-screen max-h-screen overflow-hidden bg-[#050508] text-foreground flex flex-col justify-between p-3 sm:p-5 lg:p-6 select-none relative font-sans">
-      {/* 1. IMMERSIVE CASINO ENVIRONMENT BACKGROUND */}
+    <div
+      className={cn(
+        "h-screen w-screen max-h-screen overflow-hidden bg-[#09080B] text-[#F7F5F2] flex flex-col justify-between px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-3 sm:pb-5 select-none relative font-sans",
+        condensedFontVariableClassName
+      )}
+    >
+      {/* 1. OBSIDIAN STAGE ENVIRONMENT BACKGROUND */}
       <CasinoBackground isCelebration={crownCelebration} />
 
-      {/* 2. REFINED POWERHOUSE & CASINO ROYALE BRAND REVEAL INTRO */}
+      {/* 2. POWERHOUSE & OBSIDIAN BRAND REVEAL INTRO */}
       {showBrandIntro && (
         <BrandReveal
           onComplete={handleBrandRevealComplete}
@@ -1139,83 +1169,83 @@ export function LiveScoreboard({
         />
       )}
 
-      {/* Top Controls: Brand Intro, Audio Sound Toggle, Skip Reveal (if active) & Fullscreen Mode */}
-      <div className="absolute top-4 right-4 z-40 flex items-center gap-2">
-        {(isSlotSpinning || isNameplateShuffling) && (
-          <button
-            onClick={handleSkipReveal}
-            title="Skip to final scores"
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/40 hover:bg-black/70 text-neutral-400 hover:text-neutral-200 border border-white/10 text-xs font-mono uppercase tracking-wider backdrop-blur-sm transition-colors cursor-pointer"
-          >
-            <FastForward className="w-3.5 h-3.5" />
-            <span>Skip Reveal</span>
-          </button>
-        )}
-
-        <button
-          onClick={() => setShowBrandIntro(true)}
-          title="Replay Brand Reveal Intro"
-          className="p-2 rounded-lg bg-black/40 hover:bg-black/70 text-neutral-400 hover:text-neutral-200 border border-white/5 hover:border-white/15 backdrop-blur-sm transition-colors cursor-pointer"
-        >
-          <Sparkles className="w-4 h-4" />
-        </button>
-
-        <button
-          onClick={toggleAudio}
-          title={isAudioMuted ? "Enable Casino Audio" : "Mute Casino Audio"}
-          className="p-2 rounded-lg bg-black/40 hover:bg-black/70 text-neutral-400 hover:text-neutral-200 border border-white/5 hover:border-white/15 backdrop-blur-sm transition-colors cursor-pointer"
-        >
-          {isAudioMuted ? (
-            <VolumeX className="w-4 h-4 text-neutral-500" />
-          ) : (
-            <Volume2 className="w-4 h-4 text-neutral-300" />
+      {/* Top Controls: Brand Intro, Audio Sound Toggle, Skip Reveal (if active) & Fullscreen Mode (Hidden in Fullscreen/Presentation Mode) */}
+      {!isFullscreen && (
+        <div className="absolute top-3.5 right-4 z-40 flex items-center gap-2">
+          {(isSlotSpinning || isNameplateShuffling) && (
+            <button
+              onClick={handleSkipReveal}
+              title="Skip to final scores"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#121014]/75 hover:bg-[#21070D]/90 text-[#B9B2B2] hover:text-[#F7F5F2] border border-[#C6A15B]/35 text-xs font-mono uppercase tracking-wider backdrop-blur-sm transition-colors cursor-pointer"
+            >
+              <FastForward className="w-3.5 h-3.5" />
+              <span>Skip Reveal</span>
+            </button>
           )}
-        </button>
 
-        <button
-          onClick={toggleFullscreen}
-          title="Toggle Fullscreen Presentation (or press 'F')"
-          className="p-2 rounded-lg bg-black/40 hover:bg-black/70 text-neutral-400 hover:text-neutral-200 border border-white/5 hover:border-white/15 backdrop-blur-sm transition-colors cursor-pointer"
-        >
-          {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
-        </button>
-      </div>
+          <button
+            onClick={() => setShowBrandIntro(true)}
+            title="Replay Brand Reveal Intro"
+            className="p-2 rounded-lg bg-[#121014]/75 hover:bg-[#21070D]/90 text-[#B9B2B2] hover:text-[#F0D18A] border border-white/10 hover:border-[#C6A15B]/45 backdrop-blur-sm transition-colors cursor-pointer"
+          >
+            <Sparkles className="w-4 h-4" />
+          </button>
 
-      {/* HEADER: PowerHouse Logo, Casino Royale Heading & Live Status */}
-      <header className="relative z-20 flex flex-col items-center text-center space-y-1.5 pb-1 shrink-0">
-        <div className="flex items-center justify-center gap-3 sm:gap-4.5">
+          <button
+            onClick={toggleAudio}
+            title={isAudioMuted ? "Enable Event Audio" : "Mute Event Audio"}
+            className="p-2 rounded-lg bg-[#121014]/75 hover:bg-[#21070D]/90 text-[#B9B2B2] hover:text-[#F0D18A] border border-white/10 hover:border-[#C6A15B]/45 backdrop-blur-sm transition-colors cursor-pointer"
+          >
+            {isAudioMuted ? (
+              <VolumeX className="w-4 h-4 text-[#B9B2B2]" />
+            ) : (
+              <Volume2 className="w-4 h-4 text-[#F0D18A]" />
+            )}
+          </button>
+
+          <button
+            onClick={toggleFullscreen}
+            title="Toggle Fullscreen Presentation (or press 'F')"
+            className="p-2 rounded-lg bg-[#121014]/75 hover:bg-[#21070D]/90 text-[#B9B2B2] hover:text-[#F0D18A] border border-white/10 hover:border-[#C6A15B]/45 backdrop-blur-sm transition-colors cursor-pointer"
+          >
+            <Maximize className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* ZONE 1 — HEADER: PowerHouse Logo (Left) + OBSIDIAN Heading (Right) & Status Pill */}
+      <header className="relative z-20 flex flex-col items-center text-center space-y-2 pt-0.5 pb-1 shrink-0">
+        <div className="flex items-center justify-center gap-3.5 sm:gap-5">
           {isPublicView ? (
-            <div className="relative shrink-0 flex items-center justify-center rounded-lg overflow-hidden bg-black shadow-xl border border-red-950/40 p-0.5">
+            <div className="relative shrink-0 flex items-center justify-center rounded-lg overflow-hidden bg-[#080709] shadow-xl border border-[#C6A15B]/55 p-0.5">
               <Image
                 src="/powerhouse-logo.png"
                 alt="PowerHouse"
                 width={319}
                 height={249}
-                className="h-8 sm:h-11 lg:h-13 w-auto object-contain"
+                className="h-9 sm:h-12 lg:h-14 w-auto object-contain"
                 priority
               />
             </div>
           ) : (
-            <div className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gold/15 border border-gold/40 shadow-[0_0_15px_rgba(212,168,67,0.25)]">
-              <Crown className="w-4 h-4 text-gold" />
+            <div className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#21070D]/85 border border-[#C6A15B]/60 shadow-[0_0_15px_rgba(168,16,44,0.3)]">
+              <Crown className="w-4 h-4 text-[#F0D18A]" />
             </div>
           )}
 
           <h1
             className={cn(
-              "text-2xl sm:text-4xl lg:text-5xl text-foreground uppercase drop-shadow-[0_2px_14px_rgba(212,168,67,0.35)] transition-all",
-              isPublicView
-                ? `${headingFontClassName || "font-serif"} font-normal tracking-[0.2em] sm:tracking-[0.25em]`
-                : "font-black tracking-widest font-serif"
+              "text-3xl sm:text-4xl lg:text-5xl text-[#F7F5F2] uppercase font-black tracking-[0.06em] sm:tracking-[0.08em] drop-shadow-[0_4px_18px_rgba(168,16,44,0.5)] leading-[1.1] py-0.5 transition-all",
+              headingFontClassName || "font-sans"
             )}
           >
-            CASINO ROYALE
+            OBSIDIAN
           </h1>
         </div>
 
         <div className="flex items-center gap-2">
           {/* Smooth Round Indicator Pill / Connection Health Status */}
-          <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-[#120a10]/85 border border-gold/35 text-xs sm:text-sm tracking-widest text-gold uppercase font-bold backdrop-blur-md shadow-md transition-all duration-500">
+          <div className="inline-flex items-center gap-2 px-3.5 py-0.5 rounded-full bg-[#121014]/85 border border-[#C6A15B]/55 text-xs sm:text-sm tracking-widest text-[#F0D18A] uppercase font-obsidian-condensed font-bold backdrop-blur-md shadow-md transition-all duration-500">
             <span
               className={cn(
                 "w-1.5 h-1.5 rounded-full",
@@ -1225,19 +1255,19 @@ export function LiveScoreboard({
             <span>{pillStatus.text}</span>
           </div>
 
-          {/* Slot Machine Reveal Status Pill */}
+          {/* Score Update Status Pill */}
           {isSlotSpinning && (
-            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-gold/25 border border-gold/60 text-[10px] sm:text-xs tracking-widest text-gold-bright uppercase font-mono font-bold backdrop-blur-md shadow-md animate-pulse">
-              <span>🎰</span>
-              <span>REELS SPINNING</span>
+            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#21070D]/90 border border-[#D51E3A]/80 text-[10px] sm:text-xs tracking-widest text-red-200 uppercase font-mono font-bold backdrop-blur-md shadow-md animate-pulse">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#D51E3A]" />
+              <span>UPDATING SCORES</span>
             </div>
           )}
 
-          {/* Nameplate Shuffle Status Pill */}
+          {/* Ranking Update Status Pill */}
           {isNameplateShuffling && (
-            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-500/60 text-[10px] sm:text-xs tracking-widest text-emerald-300 uppercase font-mono font-bold backdrop-blur-md shadow-md animate-pulse">
+            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#121014]/90 border border-[#C6A15B]/65 text-[10px] sm:text-xs tracking-widest text-[#F0D18A] uppercase font-mono font-bold backdrop-blur-md shadow-md animate-pulse">
               <span>⇄</span>
-              <span>NAMEPLATES SHUFFLING</span>
+              <span>RANKING UPDATE</span>
             </div>
           )}
         </div>
@@ -1248,42 +1278,37 @@ export function LiveScoreboard({
         className={cn(
           "w-full max-w-xl mx-auto px-4 overflow-hidden transition-all duration-700 ease-out shrink-0 z-30",
           crownCelebration && top1
-            ? "max-h-16 opacity-100 my-1 sm:my-2"
+            ? "max-h-16 opacity-100 my-1 sm:my-1.5"
             : "max-h-0 opacity-0 my-0 pointer-events-none"
         )}
       >
-        <div className="flex items-center justify-center gap-2.5 px-6 py-2 rounded-2xl bg-gradient-to-r from-[#7f1d1d]/95 via-[#f0c85a]/40 to-[#7f1d1d]/95 border-2 border-gold shadow-[0_0_35px_rgba(240,200,90,0.7)] backdrop-blur-xl text-center">
-          <Crown className="w-5 h-5 text-gold-bright animate-bounce shrink-0" />
-          <span className="font-serif font-black text-xs sm:text-sm lg:text-base text-gold-bright tracking-widest uppercase drop-shadow-md">
+        <div className="flex items-center justify-center gap-2.5 px-6 py-2 rounded-2xl bg-gradient-to-r from-[#21070D]/95 via-[#A8102C]/90 to-[#21070D]/95 border-2 border-[#C6A15B] shadow-[0_0_32px_rgba(213,30,58,0.55),0_0_16px_rgba(198,161,91,0.3)] backdrop-blur-xl text-center">
+          <Crown className="w-5 h-5 text-[#F0D18A] shrink-0" />
+          <span className="font-sans font-black text-xs sm:text-sm lg:text-base text-[#F7F5F2] tracking-widest uppercase drop-shadow-md">
             NEW CHAMPION: {top1?.team_name} • TAKES 1ST PLACE
           </span>
-          <Crown className="w-5 h-5 text-gold-bright animate-bounce shrink-0" />
+          <Crown className="w-5 h-5 text-[#F0D18A] shrink-0" />
         </div>
       </div>
 
-      {/* MAIN STAGE: 3D Casino Podium + Remaining Teams Standings */}
+      {/* ZONE 2 & 3 — MAIN STAGE (Top 3 Podium) + REMAINING STANDINGS */}
       <main className="flex-1 flex flex-col justify-center my-auto relative z-20 max-w-6xl mx-auto w-full">
         {visualOrder.length === 0 ? (
-          /* ELEGANT AWAITING SCORES STATE */
-          <div className="flex flex-col items-center justify-center text-center py-10 px-6 space-y-5 rounded-3xl border border-gold/30 bg-card/60 backdrop-blur-xl max-w-md mx-auto shadow-[0_0_40px_rgba(0,0,0,0.8)] relative overflow-hidden animate-podium-in">
-            <div className="relative w-28 h-28 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border border-dashed border-gold/50 animate-spin-chip-rev" />
-              <div className="absolute inset-2.5 rounded-full border border-[#00e5ff]/50 animate-spin-chip" />
-              <div className="w-14 h-14 rounded-full bg-gradient-to-b from-[#2a0e14] to-[#08080c] border-2 border-gold flex items-center justify-center shadow-lg shadow-gold/30">
-                <Crown className="w-7 h-7 text-gold animate-crown-glow" />
+          /* AWAITING SCORES STATE */
+          <div className="flex flex-col items-center justify-center text-center py-10 px-6 space-y-5 rounded-3xl border border-[#C6A15B]/50 bg-[#121014]/90 backdrop-blur-xl max-w-md mx-auto shadow-[0_0_40px_rgba(0,0,0,0.85)] relative overflow-hidden animate-podium-in">
+            <div className="relative w-20 h-20 flex items-center justify-center">
+              <div className="w-14 h-14 rounded-full bg-gradient-to-b from-[#A8102C]/55 to-[#21070D] border border-[#C6A15B]/80 flex items-center justify-center shadow-[0_0_24px_rgba(213,30,58,0.35)]">
+                <Crown className="w-7 h-7 text-[#F0D18A]" />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <h2 className="text-xl sm:text-2xl font-bold font-serif text-foreground uppercase tracking-widest">
+              <h2 className="text-xl sm:text-2xl font-bold font-sans text-[#F7F5F2] uppercase tracking-widest">
                 Awaiting Scores
               </h2>
-              <div className="flex items-center justify-center gap-4 text-gold/80 text-sm tracking-widest uppercase font-mono">
-                <span className="hover:scale-125 transition-transform text-neutral-300">♠</span>
-                <span className="text-casino-red hover:scale-125 transition-transform">♥</span>
-                <span className="text-emerald hover:scale-125 transition-transform">♦</span>
-                <span className="text-[#00e5ff] hover:scale-125 transition-transform">♣</span>
-              </div>
+              <p className="text-xs font-mono text-[#C6A15B] uppercase tracking-widest">
+                Live Standings Ready
+              </p>
             </div>
           </div>
         ) : (
@@ -1328,9 +1353,9 @@ export function LiveScoreboard({
               />
             </div>
 
-            {/* REMAINING TEAMS: DYNAMICALLY ALIGNED CHAMPIONSHIP STANDINGS PANEL (#4 ONWARDS) */}
+            {/* REMAINING TEAMS: DYNAMICALLY ALIGNED STANDINGS PANEL (#4 ONWARDS) */}
             {restIds.length > 0 && (
-              <div className="rounded-2xl border border-gold/30 bg-[#0c0810]/92 backdrop-blur-xl p-3 sm:p-4.5 max-w-6xl mx-auto w-full shadow-[0_12px_35px_rgba(0,0,0,0.85)] transition-all">
+              <div className="rounded-2xl obsidian-standings-container-frame bg-[#100a0e]/88 backdrop-blur-xl p-3 sm:p-4 max-w-6xl mx-auto w-full transition-all">
                 <div className={getRestContainerClass(restIds.length)}>
                   {restIds.map((teamId, idx) => {
                     const team = teamsCatalog[teamId];

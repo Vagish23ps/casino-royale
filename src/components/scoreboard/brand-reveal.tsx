@@ -17,9 +17,9 @@ export function BrandReveal({
   onComplete,
   headingFontClassName,
 }: BrandRevealProps) {
-  // Phase 1: PowerHouse logo appears
-  // Phase 2: CASINO ROYALE appears in Bodoni Didone serif
-  // Phase 3: Dissolve both brand elements (refined PowerPoint dissolve in red-and-black)
+  // Phase 1: PowerHouse logo appears on the left
+  // Phase 2: OBSIDIAN appears on the right in bold chunky display typography
+  // Phase 3: Dissolve both brand elements in red-and-black
   // Phase 4: Scoreboard reveal (onComplete called)
   const [phase, setPhase] = useState<BrandPhase>("phase-1");
   const timersRef = useRef<NodeJS.Timeout[]>([]);
@@ -44,13 +44,13 @@ export function BrandReveal({
 
     // Phase 1 is active on mount (0ms)
 
-    // Phase 2: CASINO ROYALE appears prominently below POWERHOUSE logo (at 750ms)
+    // Phase 2: OBSIDIAN title appears horizontally beside PowerHouse logo (at 750ms)
     addTimer(() => {
       setPhase("phase-2");
       casinoSound.playScoreReveal(true);
     }, 750);
 
-    // Phase 3: PowerPoint-style dissolve of brand elements into subtle red-and-black (at 1900ms)
+    // Phase 3: Dissolve of brand elements into subtle red-and-black (at 1900ms)
     addTimer(() => {
       setPhase("phase-3");
     }, 1900);
@@ -77,18 +77,18 @@ export function BrandReveal({
   return (
     <div
       className={cn(
-        "fixed inset-0 z-50 flex items-center justify-center select-none overflow-hidden transition-opacity duration-800 ease-in-out",
+        "fixed inset-0 z-50 flex items-center justify-center select-none overflow-hidden transition-opacity duration-800 ease-in-out obsidian-brand-reveal",
         phase === "phase-3" ? "opacity-0 pointer-events-none" : "opacity-100",
         "bg-[#050508]"
       )}
       style={{
         backgroundImage:
-          "radial-gradient(ellipse at center, rgba(130, 15, 25, 0.22) 0%, rgba(18, 3, 6, 0.88) 55%, #050508 100%)",
+          "radial-gradient(ellipse at center, rgba(159, 16, 40, 0.34) 0%, rgba(33, 7, 13, 0.88) 55%, #080709 100%)",
       }}
     >
-      {/* Subtle red-and-black ambient lighting (no spinning, no curtains) */}
+      {/* Subtle red-and-black ambient lighting */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gradient-to-b from-[#8b0000]/15 via-[#4a0404]/10 to-transparent blur-3xl" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[620px] rounded-full bg-gradient-to-b from-[#9F1028]/25 via-[#21070D]/15 to-transparent blur-3xl" />
       </div>
 
       {/* Discrete Skip Button */}
@@ -101,12 +101,12 @@ export function BrandReveal({
         <span>Skip</span>
       </button>
 
-      {/* Brand Sequence Content: Strictly POWERHOUSE logo & CASINO ROYALE */}
-      <div className="relative z-30 flex flex-col items-center max-w-3xl w-full text-center px-4">
-        {/* PHASE 1: POWERHOUSE Logo (Relatively small) */}
+      {/* Brand Sequence Content: PowerHouse logo on left, OBSIDIAN title on right */}
+      <div className="relative z-30 flex flex-row items-center justify-center gap-4 sm:gap-7 max-w-4xl w-full px-4">
+        {/* PHASE 1: POWERHOUSE Logo (Left) */}
         <div
           className={cn(
-            "transition-all duration-700 ease-out mb-4 sm:mb-6",
+            "transition-all duration-700 ease-out shrink-0",
             phase === "phase-1" && "opacity-100 scale-100 translate-y-0",
             phase === "phase-2" && "opacity-100 scale-100 translate-y-0",
             phase === "phase-3" && "opacity-0 scale-98 -translate-y-2 filter blur-[2px]"
@@ -118,23 +118,23 @@ export function BrandReveal({
               alt="PowerHouse"
               width={319}
               height={249}
-              className="h-10 sm:h-14 w-auto object-contain"
+              className="h-12 sm:h-16 lg:h-20 w-auto object-contain"
               priority
             />
           </div>
         </div>
 
-        {/* PHASE 2: CASINO ROYALE (Significantly larger than PowerHouse, Bodoni Didone uppercase, high-contrast) */}
+        {/* PHASE 2: OBSIDIAN (Right, large, uppercase, chunky white display typography) */}
         <h1
           className={cn(
-            "text-4xl sm:text-6xl lg:text-7xl uppercase tracking-[0.22em] sm:tracking-[0.28em] text-[#fbf6e8] drop-shadow-[0_4px_30px_rgba(212,168,67,0.45)] transition-all duration-700 ease-out",
-            headingFontClassName || "font-serif",
+            "text-4xl sm:text-6xl lg:text-7xl uppercase font-black tracking-[0.06em] sm:tracking-[0.08em] text-white drop-shadow-[0_4px_24px_rgba(220,38,38,0.45)] transition-all duration-700 ease-out leading-none",
+            headingFontClassName || "font-sans",
             phase === "phase-1" && "opacity-0 translate-y-4 scale-95 pointer-events-none",
             phase === "phase-2" && "opacity-100 translate-y-0 scale-100",
             phase === "phase-3" && "opacity-0 -translate-y-3 scale-102 filter blur-[2px]"
           )}
         >
-          CASINO ROYALE
+          OBSIDIAN
         </h1>
       </div>
     </div>

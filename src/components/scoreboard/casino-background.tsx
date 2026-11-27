@@ -1,6 +1,18 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import {
+  Code2,
+  GitBranch,
+  GitMerge,
+  Workflow,
+  Terminal,
+  CheckSquare,
+  Milestone,
+  Network,
+  Cpu,
+  Layers,
+} from "lucide-react";
 
 interface CasinoBackgroundProps {
   isCelebration?: boolean;
@@ -13,17 +25,34 @@ interface Particle {
   vy: number;
   size: number;
   color: string;
+  baseAlpha: number;
   alpha: number;
   decay: number;
-  rotation: number;
-  vRot: number;
-  isChip?: boolean;
+  twinklePhase: number;
+  twinkleSpeed: number;
+  swayPhase: number;
+  swaySpeed: number;
+  hasGlow: boolean;
+  isBurst?: boolean;
+}
+
+function pickAmbientX(width: number): number {
+  // Distribute across the entire viewport while keeping center title/podium zone sparser
+  const zone = Math.random();
+  if (zone < 0.36) {
+    return Math.random() * width * 0.24;
+  }
+  if (zone < 0.72) {
+    return width - Math.random() * width * 0.24;
+  }
+  return width * 0.24 + Math.random() * width * 0.52;
 }
 
 export const CasinoBackground = React.memo(function CasinoBackground({
   isCelebration = false,
 }: CasinoBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const particlesRef = useRef<Particle[]>([]);
   const parallaxLayer1Ref = useRef<HTMLDivElement | null>(null);
   const parallaxLayer2Ref = useRef<HTMLDivElement | null>(null);
 
@@ -41,10 +70,10 @@ export const CasinoBackground = React.memo(function CasinoBackground({
 
     const applyTransform = (x: number, y: number) => {
       if (parallaxLayer1Ref.current) {
-        parallaxLayer1Ref.current.style.transform = `translate3d(${x * 6}px, ${y * 6}px, 0)`;
+        parallaxLayer1Ref.current.style.transform = `translate3d(${x * 5}px, ${y * 5}px, 0)`;
       }
       if (parallaxLayer2Ref.current) {
-        parallaxLayer2Ref.current.style.transform = `translate3d(${x * 14}px, ${y * 14}px, 0)`;
+        parallaxLayer2Ref.current.style.transform = `translate3d(${x * 10}px, ${y * 10}px, 0)`;
       }
     };
 
@@ -58,7 +87,6 @@ export const CasinoBackground = React.memo(function CasinoBackground({
       const dx = targetX - currentX;
       const dy = targetY - currentY;
 
-      // When difference is subpixel-negligible, snap to target and STOP the rAF loop
       if (Math.abs(dx) < 0.0005 && Math.abs(dy) < 0.0005) {
         currentX = targetX;
         currentY = targetY;
@@ -105,7 +133,6 @@ export const CasinoBackground = React.memo(function CasinoBackground({
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    // Initial settle
     isRunning = true;
     animId = requestAnimationFrame(updateParallax);
 
@@ -118,7 +145,7 @@ export const CasinoBackground = React.memo(function CasinoBackground({
     };
   }, []);
 
-  // Canvas particle effervescence & celebration confetti with lifecycle pausing
+  // Royal floating particle system (38 ambient particles across viewport + celebration burst)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -144,52 +171,43 @@ export const CasinoBackground = React.memo(function CasinoBackground({
     };
     window.addEventListener("resize", handleResize);
 
-    const particles: Particle[] = [];
-    const maxAmbient = 48;
-
-    // Ambient champagne gold, emerald and ruby effervescence
-    const ambientColors = ["#f0c85a", "#d4a843", "#c0392b", "#10b981", "#00e5ff"];
-    for (let i = 0; i < maxAmbient; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: -0.25 - Math.random() * 0.45,
-        size: 1.5 + Math.random() * 2.5,
-        color: ambientColors[Math.floor(Math.random() * ambientColors.length)],
-        alpha: 0.15 + Math.random() * 0.45,
-        decay: 0.002,
-        rotation: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.02,
-      });
-    }
-
-    // Celebration burst when 1st place shifts
-    if (isCelebration) {
-      const celebrationColors = [
-        "#f0c85a",
-        "#d4a843",
-        "#ffffff",
-        "#c0392b",
-        "#047857",
-        "#1d4ed8",
-        "#7c3aed",
+    // Initialize ambient particles once to preserve stable lifecycle across renders
+    if (particlesRef.current.length === 0) {
+      const maxAmbient = 40;
+      // Weighted palette: champagne, metallic gold, crimson, and occasional warm white
+      const ambientColors = [
+        "#C6A15B",
+        "#C6A15B",
+        "#C6A15B",
+        "#F0D18A",
+        "#F0D18A",
+        "#F0D18A",
+        "#D51E3A",
+        "#D51E3A",
+        "#D51E3A",
+        "#F7F5F2",
       ];
-      for (let i = 0; i < 140; i++) {
-        const angle = (Math.PI * 2 * i) / 140 + (Math.random() - 0.5) * 0.4;
-        const speed = 4.0 + Math.random() * 9.5;
-        particles.push({
-          x: width / 2 + (Math.random() - 0.5) * 100,
-          y: height * 0.32 + (Math.random() - 0.5) * 50,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 4.0,
-          size: Math.random() > 0.4 ? 6 + Math.random() * 5 : 2.5 + Math.random() * 3,
-          color: celebrationColors[Math.floor(Math.random() * celebrationColors.length)],
-          alpha: 1,
-          decay: 0.007 + Math.random() * 0.006,
-          rotation: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.15,
-          isChip: Math.random() > 0.45,
+
+      for (let i = 0; i < maxAmbient; i++) {
+        const color = ambientColors[Math.floor(Math.random() * ambientColors.length)];
+        const isGoldOrCrimson = color === "#C6A15B" || color === "#F0D18A" || color === "#D51E3A";
+        const hasGlow = isGoldOrCrimson && Math.random() < 0.6;
+        const baseAlpha = 0.24 + Math.random() * 0.36; // 0.24 - 0.60
+        particlesRef.current.push({
+          x: pickAmbientX(width),
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.16,
+          vy: -0.06 - Math.random() * 0.18,
+          size: 1.15 + Math.random() * 0.9, // ~2.3px - 4.1px apparent diameter (+~1 CSS px)
+          color,
+          baseAlpha,
+          alpha: baseAlpha,
+          decay: 0.002,
+          twinklePhase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.012 + Math.random() * 0.018,
+          swayPhase: Math.random() * Math.PI * 2,
+          swaySpeed: 0.008 + Math.random() * 0.012,
+          hasGlow,
         });
       }
     }
@@ -201,47 +219,71 @@ export const CasinoBackground = React.memo(function CasinoBackground({
       }
 
       ctx.clearRect(0, 0, width, height);
+      const particles = particlesRef.current;
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
 
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rotation += p.vRot;
-
-        if (p.isChip || p.decay > 0.004) {
-          p.vy += 0.13;
+        if (p.isBurst) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.11;
           p.vx *= 0.985;
           p.alpha -= p.decay;
-
           if (p.alpha <= 0) {
             particles.splice(i, 1);
             continue;
           }
         } else {
+          p.swayPhase += p.swaySpeed;
+          p.twinklePhase += p.twinkleSpeed;
+          p.x += p.vx + Math.sin(p.swayPhase) * 0.11;
+          p.y += p.vy;
+
+          // Wrap smoothly around viewport edges
           if (p.y < -10) {
             p.y = height + 10;
-            p.x = Math.random() * width;
+            p.x = pickAmbientX(width);
+          } else if (p.x < -10) {
+            p.x = width + 10;
+          } else if (p.x > width + 10) {
+            p.x = -10;
           }
+
+          // Subtle twinkle between 68% and 100% of baseAlpha (slightly softer over center content)
+          const isCenterZone = p.x > width * 0.25 && p.x < width * 0.75;
+          const zoneScale = isCenterZone ? 0.72 : 1;
+          const twinkle = 0.84 + 0.16 * Math.sin(p.twinklePhase);
+          p.alpha = p.baseAlpha * twinkle * zoneScale;
         }
 
-        // Direct, high-performance canvas 2D draw calls without expensive ctx.save()/ctx.restore() thrashing
-        ctx.globalAlpha = Math.max(0, p.alpha);
+        const drawAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
 
-        if (p.isChip) {
+        if (p.hasGlow) {
+          // Stronger soft dual-halo glow for selected gold & crimson dust motes
+          ctx.globalAlpha = drawAlpha * 0.14;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
+          ctx.arc(p.x, p.y, p.size * 3.4, 0, Math.PI * 2);
           ctx.fill();
-          ctx.lineWidth = 1.2;
-          ctx.strokeStyle = "#ffffff";
-          ctx.stroke();
+
+          ctx.globalAlpha = drawAlpha * 0.3;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 2.1, 0, Math.PI * 2);
+          ctx.fill();
         } else {
-          ctx.fillStyle = p.color;
+          // Subtle soft glow halo
+          ctx.globalAlpha = drawAlpha * 0.22;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.size * 2.1, 0, Math.PI * 2);
           ctx.fill();
         }
+
+        // Crisp particle core
+        ctx.globalAlpha = drawAlpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       animId = requestAnimationFrame(render);
@@ -271,161 +313,228 @@ export const CasinoBackground = React.memo(function CasinoBackground({
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
+  }, []);
+
+  // Append celebration burst particles without resetting ambient particle lifecycle
+  useEffect(() => {
+    if (!isCelebration) return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const celebrationColors = ["#D51E3A", "#E33B52", "#C6A15B", "#F0D18A", "#F7F5F2"];
+
+    for (let i = 0; i < 64; i++) {
+      const angle = (Math.PI * 2 * i) / 64 + (Math.random() - 0.5) * 0.35;
+      const speed = 3.2 + Math.random() * 6.8;
+      particlesRef.current.push({
+        x: width / 2 + (Math.random() - 0.5) * 80,
+        y: height * 0.3 + (Math.random() - 0.5) * 35,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3.0,
+        size: 1.3 + Math.random() * 1.8,
+        color: celebrationColors[Math.floor(Math.random() * celebrationColors.length)],
+        baseAlpha: 0.92,
+        alpha: 0.92,
+        decay: 0.012 + Math.random() * 0.008,
+        twinklePhase: 0,
+        twinkleSpeed: 0,
+        swayPhase: 0,
+        swaySpeed: 0,
+        hasGlow: false,
+        isBurst: true,
+      });
+    }
   }, [isCelebration]);
 
   return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-0">
-      {/* 1. Deep Obsidian Base & Multi-Color Casino Table Velvet Felt */}
-      <div className="absolute inset-0 bg-[#050508]" />
-
-      {/* Art Deco Casino Marquee Perimeter Bulbs */}
-      <div className="absolute top-0 inset-x-0 h-2 flex justify-between px-8 pointer-events-none opacity-45 z-20">
-        {Array.from({ length: 28 }).map((_, i) => (
-          <div
-            key={i}
-            className="w-1.5 h-1.5 rounded-full bg-[#f0c85a] shadow-[0_0_8px_#f0c85a] animate-pulse"
-            style={{ animationDelay: `${(i % 5) * 0.25}s` }}
-          />
-        ))}
-      </div>
-
-      {/* Layer 1: Parallax Ambient Table Glows */}
+    <div className="obsidian-background absolute inset-0 pointer-events-none overflow-hidden select-none z-0">
+      {/* Layer 1: Layered Crimson Stage Architecture, Scarlet Vertical Panels & Spotlights */}
       <div ref={parallaxLayer1Ref} className="absolute inset-0 transition-transform duration-300 ease-out">
-        {/* Radial Table Baize Glows */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,#1e0a12_0%,#10151a_38%,#08090d_72%,#040406_100%)] opacity-95" />
+        {/* Rich Royal Crimson Breathing Glow behind Podium */}
+        <div
+          className="absolute inset-0 animate-obsidian-breathe"
+          style={{
+            background:
+              "radial-gradient(ellipse 58% 46% at 50% 42%, rgba(196, 20, 50, 0.44) 0%, rgba(128, 14, 36, 0.24) 45%, transparent 78%)",
+          }}
+        />
 
-        {/* Emerald Table Baize Sheen */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_62%,rgba(4,120,87,0.18)_0%,rgba(185,28,28,0.12)_48%,transparent_85%)] opacity-90" />
+        {/* Subtle Warm-White & Amber Stage Pinpoint Accent */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 36% 22% at 50% 24%, rgba(255, 240, 220, 0.06) 0%, rgba(240, 209, 138, 0.04) 45%, transparent 78%)",
+          }}
+        />
 
-        {/* Luxury Geometric Felt Diamond Pattern */}
-        <div className="absolute inset-0 geo-pattern opacity-25 mix-blend-overlay" />
+        {/* Clearly Distinguishable Brighter Scarlet-Red Vertical Stage Panels */}
+        <div className="hidden sm:block absolute top-0 bottom-0 left-[2%] w-16 lg:w-24 obsidian-stage-panel animate-obsidian-panel-a" />
+        <div className="hidden md:block absolute top-0 bottom-0 left-[8.5%] w-8 lg:w-12 obsidian-stage-panel animate-obsidian-panel-b" />
 
-        {/* Moving Stage Spotlights: Left Gold & Right Sapphire-Gold */}
-        <div className="absolute -top-32 left-1/4 w-88 h-[135vh] bg-gradient-to-b from-amber-200/22 via-gold/8 to-transparent blur-3xl origin-top-left animate-spotlight-left" />
-        <div className="absolute -top-32 right-1/4 w-88 h-[135vh] bg-gradient-to-b from-sky-300/18 via-gold/8 to-transparent blur-3xl origin-top-right animate-spotlight-right" />
+        <div className="hidden sm:block absolute top-0 bottom-0 right-[2%] w-16 lg:w-24 obsidian-stage-panel animate-obsidian-panel-b" />
+        <div className="hidden md:block absolute top-0 bottom-0 right-[8.5%] w-8 lg:w-12 obsidian-stage-panel animate-obsidian-panel-a" />
 
-        {/* Rich Atmospheric Multi-Color Lighting: Ruby, Emerald, Sapphire, Amethyst, Gold */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[760px] h-[540px] rounded-full bg-[#be123c]/14 blur-[160px]" />
-        <div className="absolute top-1/3 left-6 w-[420px] h-[420px] rounded-full bg-[#047857]/16 blur-[145px]" />
-        <div className="absolute top-1/3 right-6 w-[420px] h-[420px] rounded-full bg-[#1d4ed8]/16 blur-[145px]" />
-        <div className="absolute bottom-12 left-1/3 w-[360px] h-[360px] rounded-full bg-[#7c3aed]/14 blur-[130px]" />
-        <div className="absolute bottom-6 right-1/4 w-[340px] h-[340px] rounded-full bg-[#f0c85a]/12 blur-[120px]" />
+        {/* Two Broad Scarlet-Crimson Spotlights Originating from Above */}
+        <div
+          className="absolute -top-32 left-[12%] w-80 sm:w-[420px] h-[118vh] origin-top blur-2xl animate-obsidian-spotlight-left"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(229, 36, 62, 0.46) 0%, rgba(181, 30, 57, 0.22) 48%, transparent 86%)",
+          }}
+        />
+        <div
+          className="absolute -top-32 right-[12%] w-80 sm:w-[420px] h-[118vh] origin-top blur-2xl animate-obsidian-spotlight-right"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(229, 36, 62, 0.46) 0%, rgba(181, 30, 57, 0.22) 48%, transparent 86%)",
+          }}
+        />
 
-        {/* Subtle Ambient Spinning Roulette Motif in Center (Deterministic Integer Coordinates) */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[660px] h-[660px] opacity-[0.14] pointer-events-none">
-          <svg viewBox="0 0 400 400" className="w-full h-full animate-roulette-spin">
-            <circle cx="200" cy="200" r="195" fill="none" stroke="#d4a843" strokeWidth="2.5" strokeDasharray="8 6" />
-            <circle cx="200" cy="200" r="175" fill="none" stroke="#c0392b" strokeWidth="3" opacity="0.6" />
-            <circle cx="200" cy="200" r="145" fill="none" stroke="#047857" strokeWidth="2.5" opacity="0.7" />
-            <circle cx="200" cy="200" r="115" fill="none" stroke="#d4a843" strokeWidth="1.5" strokeDasharray="4 4" />
-            <line x1="200" y1="55" x2="200" y2="345" stroke="#d4a843" strokeWidth="1.5" opacity="0.4" />
-            <line x1="55" y1="200" x2="345" y2="200" stroke="#d4a843" strokeWidth="1.5" opacity="0.4" />
-            <line x1="97" y1="97" x2="303" y2="303" stroke="#d4a843" strokeWidth="1.5" opacity="0.4" />
-            <line x1="97" y1="303" x2="303" y2="97" stroke="#d4a843" strokeWidth="1.5" opacity="0.4" />
-            <circle cx="200" cy="200" r="35" fill="none" stroke="#f0c85a" strokeWidth="2" />
+        {/* ============================================================
+            SUBTLE LIQUID-GLASS ENGINEERING & ARCHITECTURE ICONS
+            Pure SVG & Lucide vector artwork (zero typed debug text).
+            Glass surface: 5–12% opacity; icon artwork: 5–15% opacity.
+            Positioned strictly in safe negative spaces.
+            ============================================================ */}
+
+        {/* 1. Top-Left: Source Code Icon */}
+        <div
+          className="hidden lg:flex items-center justify-center absolute w-11 h-11 rounded-2xl obsidian-glass-tile animate-obsidian-drift"
+          style={{ top: "13%", left: "3.2%", animationDelay: "0s" }}
+        >
+          <Code2 className="w-5 h-5 text-[#F0D18A]/15" strokeWidth={1.6} />
+        </div>
+
+        {/* 2. Upper-Left: Custom Git Branching & Merging Vector */}
+        <div
+          className="hidden lg:flex items-center justify-center absolute w-14 h-16 rounded-2xl obsidian-glass-tile animate-obsidian-drift-2"
+          style={{ top: "24%", left: "6%", animationDelay: "1.4s" }}
+        >
+          <svg viewBox="0 0 36 44" className="w-8 h-10 opacity-[0.14]" fill="none">
+            <path d="M11 8 V36" stroke="#F0D18A" strokeWidth="1.6" strokeLinecap="round" />
+            <path
+              d="M11 16 C22 16, 25 20, 25 27"
+              stroke="#E33B52"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              className="animate-obsidian-trace"
+            />
+            <circle cx="11" cy="10" r="2.6" fill="#F0D18A" />
+            <circle cx="25" cy="28" r="2.8" fill="#E33B52" />
+            <circle cx="11" cy="34" r="2.6" fill="#F0D18A" />
           </svg>
         </div>
+
+        {/* 3. Upper-Left Podium Negative Space: GitMerge */}
+        <div
+          className="hidden xl:flex items-center justify-center absolute w-10 h-10 rounded-xl obsidian-glass-tile animate-obsidian-drift"
+          style={{ top: "20%", left: "16.5%", animationDelay: "2.8s" }}
+        >
+          <GitMerge className="w-4 h-4 text-white/12" strokeWidth={1.6} />
+        </div>
+
+        {/* 4. Mid-Left: Terminal Icon */}
+        <div
+          className="hidden lg:flex items-center justify-center absolute w-10 h-10 rounded-xl obsidian-glass-tile animate-obsidian-drift-2"
+          style={{ top: "47%", left: "2.8%", animationDelay: "3.5s" }}
+        >
+          <Terminal className="w-4 h-4 text-[#E33B52]/15" strokeWidth={1.6} />
+        </div>
+
+        {/* 5. Mid-Left: Workflow Nodes Vector */}
+        <div
+          className="hidden lg:flex items-center justify-center absolute w-13 h-13 rounded-2xl obsidian-glass-tile animate-obsidian-drift"
+          style={{ top: "58%", left: "5.5%", animationDelay: "0.9s" }}
+        >
+          <Workflow className="w-6 h-6 text-[#F0D18A]/14" strokeWidth={1.5} />
+        </div>
+
+        {/* 6. Lower-Left: Architecture Layers Icon */}
+        <div
+          className="hidden lg:flex items-center justify-center absolute w-10 h-10 rounded-xl obsidian-glass-tile animate-obsidian-drift-2"
+          style={{ bottom: "18%", left: "3.4%", animationDelay: "4.8s" }}
+        >
+          <Layers className="w-4 h-4 text-white/12" strokeWidth={1.5} />
+        </div>
+
+        {/* 7. Top-Right: GitBranch Icon */}
+        <div
+          className="hidden lg:flex items-center justify-center absolute w-11 h-11 rounded-2xl obsidian-glass-tile animate-obsidian-drift-2"
+          style={{ top: "13%", right: "3.2%", animationDelay: "1.1s" }}
+        >
+          <GitBranch className="w-5 h-5 text-[#F0D18A]/15" strokeWidth={1.6} />
+        </div>
+
+        {/* 8. Upper-Right: Custom Sprint Planning / Task Timeline Vector */}
+        <div
+          className="hidden lg:flex items-center justify-center absolute w-16 h-14 rounded-2xl obsidian-glass-tile animate-obsidian-drift"
+          style={{ top: "24%", right: "5.5%", animationDelay: "2.3s" }}
+        >
+          <svg viewBox="0 0 40 30" className="w-9 h-7 opacity-[0.14]" fill="none">
+            <line x1="5" y1="9" x2="35" y2="9" stroke="white" strokeWidth="1.2" strokeLinecap="round" />
+            <line x1="5" y1="21" x2="35" y2="21" stroke="white" strokeWidth="1.2" strokeLinecap="round" />
+            <rect x="7" y="6" width="13" height="6" rx="2" stroke="#D1AD5E" strokeWidth="1.2" />
+            <rect x="17" y="18" width="14" height="6" rx="2" stroke="#E33B52" strokeWidth="1.2" />
+            <circle cx="29" cy="9" r="2" fill="#F0D18A" />
+          </svg>
+        </div>
+
+        {/* 9. Upper-Right Podium Negative Space: Connected Nodes Network */}
+        <div
+          className="hidden xl:flex items-center justify-center absolute w-10 h-10 rounded-xl obsidian-glass-tile animate-obsidian-drift-2"
+          style={{ top: "20%", right: "16.5%", animationDelay: "3.9s" }}
+        >
+          <Network className="w-4 h-4 text-white/12" strokeWidth={1.6} />
+        </div>
+
+        {/* 10. Mid-Right: Milestone / Sprint Planning Icon */}
+        <div
+          className="hidden lg:flex items-center justify-center absolute w-12 h-12 rounded-2xl obsidian-glass-tile animate-obsidian-drift"
+          style={{ top: "47%", right: "3%", animationDelay: "1.9s" }}
+        >
+          <Milestone className="w-5 h-5 text-[#F0D18A]/14" strokeWidth={1.5} />
+        </div>
+
+        {/* 11. Mid-Right: Software Architecture CPU Icon */}
+        <div
+          className="hidden lg:flex items-center justify-center absolute w-10 h-10 rounded-xl obsidian-glass-tile animate-obsidian-drift-2"
+          style={{ top: "60%", right: "5.5%", animationDelay: "5.2s" }}
+        >
+          <Cpu className="w-4 h-4 text-white/12" strokeWidth={1.5} />
+        </div>
+
+        {/* 12. Lower-Right: Project Tasks CheckSquare Icon */}
+        <div
+          className="hidden lg:flex items-center justify-center absolute w-10 h-10 rounded-xl obsidian-glass-tile animate-obsidian-drift"
+          style={{ bottom: "18%", right: "3.4%", animationDelay: "4.1s" }}
+        >
+          <CheckSquare className="w-4 h-4 text-[#E33B52]/14" strokeWidth={1.5} />
+        </div>
       </div>
 
-      {/* Layer 2: Parallax Floating Casino Props (Dice, Chips, Cards, Suits) */}
+      {/* Layer 2: Glossy Black Reflective Stage Floor & Warm Red Floor Illumination */}
       <div ref={parallaxLayer2Ref} className="absolute inset-0 transition-transform duration-300 ease-out">
-        {/* 1. Realistic 3D Red Acrylic Dice (Top-Left Pair) */}
-        <div className="hidden md:block absolute top-28 left-[10%] w-13 h-13 rounded-xl bg-gradient-to-br from-[#ef4444] via-[#dc2626] to-[#991b1b] border border-red-300/40 shadow-[0_14px_30px_rgba(220,38,38,0.55)] animate-float-1 p-2 opacity-80 -rotate-6">
-          <div className="grid grid-cols-3 grid-rows-3 w-full h-full">
-            <div className="w-1.5 h-1.5 rounded-full bg-white shadow-sm" />
-            <div />
-            <div className="w-1.5 h-1.5 rounded-full bg-white shadow-sm ml-auto" />
-            <div />
-            <div className="w-1.5 h-1.5 rounded-full bg-white shadow-sm mx-auto my-auto" />
-            <div />
-            <div className="w-1.5 h-1.5 rounded-full bg-white shadow-sm mt-auto" />
-            <div />
-            <div className="w-1.5 h-1.5 rounded-full bg-white shadow-sm ml-auto mt-auto" />
-          </div>
-        </div>
-
-        {/* 2. Realistic 3D Red Acrylic Dice (Bottom-Right Pair) */}
-        <div className="hidden md:block absolute bottom-28 right-[10%] w-12 h-12 rounded-xl bg-gradient-to-br from-[#dc2626] via-[#b91c1c] to-[#7f1d1d] border border-red-300/40 shadow-[0_14px_30px_rgba(185,28,28,0.55)] animate-float-3 p-2 opacity-75 rotate-12">
-          <div className="grid grid-cols-3 grid-rows-3 w-full h-full">
-            <div className="w-1.5 h-1.5 rounded-full bg-white shadow-sm" />
-            <div />
-            <div />
-            <div />
-            <div className="w-1.5 h-1.5 rounded-full bg-white shadow-sm mx-auto my-auto" />
-            <div />
-            <div />
-            <div />
-            <div className="w-1.5 h-1.5 rounded-full bg-white shadow-sm ml-auto mt-auto" />
-          </div>
-        </div>
-
-        {/* 3. Luxury Striped Poker Chips: Emerald 500 & Sapphire 1K */}
-        <div className="hidden md:block absolute top-32 right-[15%] w-14 h-14 rounded-full border-2 border-white/80 bg-gradient-to-br from-[#059669] via-[#047857] to-[#064e3b] shadow-[0_10px_26px_rgba(4,120,87,0.55)] animate-float-2 opacity-75">
-          <div className="w-full h-full rounded-full border-2 border-dashed border-white/70 flex items-center justify-center">
-            <span className="text-[11px] font-black text-white font-mono tracking-wider drop-shadow-sm">500</span>
-          </div>
-        </div>
-
-        <div className="hidden lg:block absolute bottom-32 left-[15%] w-14 h-14 rounded-full border-2 border-white/80 bg-gradient-to-br from-[#2563eb] via-[#1d4ed8] to-[#1e3a8a] shadow-[0_10px_26px_rgba(29,78,216,0.55)] animate-float-4 opacity-75">
-          <div className="w-full h-full rounded-full border-2 border-dashed border-white/70 flex items-center justify-center">
-            <span className="text-[11px] font-black text-white font-mono tracking-wider drop-shadow-sm">1K</span>
-          </div>
-        </div>
-
-        {/* 4. Luxury Striped Poker Chips: Ruby 5K & Gold 10K */}
-        <div className="hidden xl:block absolute top-1/2 left-[5%] w-13 h-13 rounded-full border-2 border-[#f0c85a] bg-gradient-to-br from-[#dc2626] to-[#7f1d1d] shadow-[0_10px_24px_rgba(220,38,38,0.5)] animate-float-1 opacity-70">
-          <div className="w-full h-full rounded-full border border-dashed border-[#f0c85a] flex items-center justify-center">
-            <span className="text-[10px] font-black text-[#f0c85a] font-mono tracking-wider">5K</span>
-          </div>
-        </div>
-
-        <div className="hidden xl:block absolute top-1/2 right-[5%] w-13 h-13 rounded-full border-2 border-black/80 bg-gradient-to-br from-[#f0c85a] to-[#b8922e] shadow-[0_10px_24px_rgba(240,200,90,0.5)] animate-float-3 opacity-70">
-          <div className="w-full h-full rounded-full border border-dashed border-black/60 flex items-center justify-center">
-            <span className="text-[10px] font-black text-black font-mono tracking-wider">10K</span>
-          </div>
-        </div>
-
-        {/* 5. Floating Semi-Translucent Playing Card Suits: ♠ ♥ ♦ ♣ */}
-        <div className="absolute top-16 left-8 text-neutral-300/22 text-6xl font-serif animate-float-1 pointer-events-none select-none drop-shadow-[0_0_12px_rgba(255,255,255,0.25)]">
-          ♠
-        </div>
-        <div className="absolute top-20 right-10 text-[#e11d48]/35 text-6xl font-serif animate-float-2 pointer-events-none select-none drop-shadow-[0_0_20px_rgba(225,29,72,0.45)]">
-          ♥
-        </div>
-        <div className="absolute bottom-16 left-10 text-[#059669]/30 text-5xl font-serif animate-float-3 pointer-events-none select-none drop-shadow-[0_0_18px_rgba(5,150,105,0.35)]">
-          ♦
-        </div>
-        <div className="absolute bottom-20 right-12 text-[#00e5ff]/30 text-5xl font-serif animate-float-4 pointer-events-none select-none drop-shadow-[0_0_18px_rgba(0,229,255,0.35)]">
-          ♣
-        </div>
-
-        {/* 6. Casino Royale Playing Card Silhouettes in Depth (Ace, King, Queen) */}
-        <div className="hidden xl:block absolute top-1/4 -left-6 w-28 h-42 rounded-xl border border-gold/35 bg-[#120a10]/60 backdrop-blur-xs -rotate-12 animate-float-2 pointer-events-none p-2 opacity-50 shadow-2xl">
-          <div className="w-full h-full border border-gold/30 rounded-lg flex flex-col justify-between p-2 text-gold/80">
-            <span className="font-serif font-black text-sm">A ♠</span>
-            <div className="text-center text-3xl text-gold/90">♠</div>
-            <span className="font-serif font-black text-sm text-right rotate-180">A ♠</span>
-          </div>
-        </div>
-
-        <div className="hidden xl:block absolute top-1/3 -right-6 w-28 h-42 rounded-xl border border-[#e11d48]/40 bg-[#14080c]/60 backdrop-blur-xs rotate-12 animate-float-4 pointer-events-none p-2 opacity-50 shadow-2xl">
-          <div className="w-full h-full border border-[#e11d48]/35 rounded-lg flex flex-col justify-between p-2 text-[#e11d48]/85">
-            <span className="font-serif font-black text-sm">K ♥</span>
-            <div className="text-center text-3xl text-[#e11d48]">♥</div>
-            <span className="font-serif font-black text-sm text-right rotate-180">K ♥</span>
-          </div>
-        </div>
-
-        <div className="hidden 2xl:block absolute bottom-14 -left-5 w-26 h-38 rounded-xl border border-emerald-500/35 bg-[#08140f]/60 backdrop-blur-xs -rotate-6 animate-float-3 pointer-events-none p-2 opacity-45 shadow-2xl">
-          <div className="w-full h-full border border-emerald-500/30 rounded-lg flex flex-col justify-between p-2 text-emerald-400">
-            <span className="font-serif font-black text-sm">Q ♦</span>
-            <div className="text-center text-3xl text-emerald-400">♦</div>
-            <span className="font-serif font-black text-sm text-right rotate-180">Q ♦</span>
-          </div>
-        </div>
+        <div className="absolute inset-x-0 bottom-0 h-40 sm:h-52 obsidian-stage-floor" />
+        <div
+          className="absolute inset-x-0 bottom-36 sm:bottom-44 h-px opacity-65"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent 6%, rgba(209, 173, 94, 0.45) 26%, rgba(255, 240, 225, 0.42) 50%, rgba(209, 173, 94, 0.45) 74%, transparent 94%)",
+          }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-32 animate-obsidian-floor"
+          style={{
+            background:
+              "radial-gradient(ellipse 68% 82% at 50% 100%, rgba(206, 36, 52, 0.44) 0%, rgba(128, 16, 34, 0.24) 48%, transparent 78%)",
+          }}
+        />
       </div>
 
-      {/* Layer 3: Canvas Particle & Confetti Layer (Client-Only via useEffect) */}
+      {/* Layer 3: Restrained Peripheral Ambient & Celebration Particles */}
       <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none w-full h-full z-10" />
     </div>
   );

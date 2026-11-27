@@ -1,6 +1,6 @@
 "use client";
 
-// Web Audio API synthesizer for casino audio effects.
+// Web Audio API synthesizer for OBSIDIAN live event audio effects.
 // Completely self-contained with zero external asset dependencies.
 // Does not autoplay without explicit user interaction.
 
@@ -27,7 +27,9 @@ class CasinoSoundController {
   public init() {
     if (typeof window === "undefined") return;
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
       }
@@ -47,188 +49,18 @@ class CasinoSoundController {
     return this.isMuted;
   }
 
-  // Rapid ticking of ball against roulette wheel frets
+  // Soft digital pulse for subtle UI transitions
   public playRouletteTick(pitchMultiplier: number = 1.0) {
     if (this.isMuted || !this.ctx) return;
     try {
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
 
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(800 * pitchMultiplier, this.ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(180, this.ctx.currentTime + 0.04);
-
-      gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      osc.start();
-      osc.stop(this.ctx.currentTime + 0.045);
-    } catch {
-      // Audio fallback
-    }
-  }
-
-  // Ball dropping into winning pocket
-  public playBallPocket() {
-    if (this.isMuted || !this.ctx) return;
-    try {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-
       osc.type = "sine";
-      osc.frequency.setValueAtTime(320, this.ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(90, this.ctx.currentTime + 0.12);
+      osc.frequency.setValueAtTime(720 * pitchMultiplier, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(360, this.ctx.currentTime + 0.025);
 
-      gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.14);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      osc.start();
-      osc.stop(this.ctx.currentTime + 0.15);
-    } catch {
-      // Audio fallback
-    }
-  }
-
-  // Dramatic score reveal chime
-  public playScoreReveal(isPositive: boolean = true) {
-    if (this.isMuted || !this.ctx || this.shouldThrottle("score_reveal", 280)) return;
-    try {
-      const notes = isPositive ? [523.25, 659.25, 783.99, 1046.5] : [440, 392, 349.23];
-      notes.forEach((freq, i) => {
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.08);
-
-        gain.gain.setValueAtTime(0, this.ctx.currentTime + i * 0.08);
-        gain.gain.linearRampToValueAtTime(0.12, this.ctx.currentTime + i * 0.08 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.08 + 0.6);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(this.ctx.currentTime + i * 0.08);
-        osc.stop(this.ctx.currentTime + i * 0.08 + 0.65);
-      });
-    } catch {
-      // Audio fallback
-    }
-  }
-
-  // Subtle mechanical sliding/shuffling sound as physical nameplates exchange positions
-  public playNameplateShuffle() {
-    if (this.isMuted || !this.ctx || this.shouldThrottle("nameplate_shuffle", 400)) return;
-    try {
-      // 1. Tactile friction slide (brass plate sliding smoothly along felted rail)
-      const bufferSize = Math.floor(this.ctx.sampleRate * 0.35);
-      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * 0.4;
-      }
-
-      const noise = this.ctx.createBufferSource();
-      noise.buffer = buffer;
-
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.setValueAtTime(750, this.ctx.currentTime);
-      filter.frequency.exponentialRampToValueAtTime(300, this.ctx.currentTime + 0.3);
-      filter.Q.setValueAtTime(2.5, this.ctx.currentTime);
-
-      const gain = this.ctx.createGain();
-      gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(0.07, this.ctx.currentTime + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.32);
-
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      noise.start();
-      noise.stop(this.ctx.currentTime + 0.34);
-
-      // 2. Soft mechanical detent click as nameplate seats into new slot
-      const clickOsc = this.ctx.createOscillator();
-      const clickGain = this.ctx.createGain();
-
-      clickOsc.type = "triangle";
-      clickOsc.frequency.setValueAtTime(320, this.ctx.currentTime + 0.26);
-      clickOsc.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + 0.32);
-
-      clickGain.gain.setValueAtTime(0, this.ctx.currentTime + 0.26);
-      clickGain.gain.linearRampToValueAtTime(0.06, this.ctx.currentTime + 0.27);
-      clickGain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.33);
-
-      clickOsc.connect(clickGain);
-      clickGain.connect(this.ctx.destination);
-
-      clickOsc.start(this.ctx.currentTime + 0.26);
-      clickOsc.stop(this.ctx.currentTime + 0.34);
-    } catch {
-      // Audio fallback
-    }
-  }
-
-  // Start rhythmic mechanical reel clicks matching the visual spinning reels
-  public startSlotRoll(durationMs: number = 1600) {
-    if (this.isMuted) return;
-    this.stopSlotRoll();
-    this.init();
-    if (!this.ctx) return;
-
-    const startTime = typeof performance !== "undefined" ? performance.now() : Date.now();
-    let tickInterval = 75; // Fast initial ticking matching rapid spin
-
-    const scheduleNext = () => {
-      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
-      const elapsed = now - startTime;
-      if (elapsed >= durationMs) {
-        this.stopSlotRoll();
-        return;
-      }
-
-      this.playSlotReelClick(1.0 + (Math.random() * 0.25 - 0.12));
-
-      // As reels approach settling (past 60% of duration), clicks naturally decelerate
-      if (elapsed > durationMs * 0.6) {
-        tickInterval = Math.min(220, tickInterval + 18);
-      }
-
-      this.rollTimer = setTimeout(scheduleNext, tickInterval);
-    };
-
-    scheduleNext();
-  }
-
-  // Stop mechanical reel clicking cleanly
-  public stopSlotRoll() {
-    if (this.rollTimer) {
-      clearTimeout(this.rollTimer);
-      this.rollTimer = null;
-    }
-  }
-
-  // Mechanical slot reel spinning click
-  public playSlotReelClick(pitchMultiplier: number = 1.0) {
-    if (this.isMuted || !this.ctx || this.shouldThrottle("slot_click", 50)) return;
-    try {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-
-      osc.type = "square";
-      osc.frequency.setValueAtTime(420 * pitchMultiplier, this.ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + 0.025);
-
-      gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
+      gain.gain.setValueAtTime(0.035, this.ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.025);
 
       osc.connect(gain);
@@ -241,52 +73,191 @@ class CasinoSoundController {
     }
   }
 
-  // Mechanical slot reel digit stop & lock snap
-  public playSlotReelLock() {
-    if (this.isMuted || !this.ctx || this.shouldThrottle("slot_reel_lock", 35)) return;
+  // Soft low digital lock tone
+  public playBallPocket() {
+    if (this.isMuted || !this.ctx) return;
     try {
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
 
       osc.type = "sine";
-      osc.frequency.setValueAtTime(560, this.ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + 0.065);
+      osc.frequency.setValueAtTime(300, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(140, this.ctx.currentTime + 0.09);
 
-      gain.gain.setValueAtTime(0.16, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.075);
+      gain.gain.setValueAtTime(0.09, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.1);
 
       osc.connect(gain);
       gain.connect(this.ctx.destination);
 
       osc.start();
-      osc.stop(this.ctx.currentTime + 0.08);
+      osc.stop(this.ctx.currentTime + 0.11);
     } catch {
       // Audio fallback
     }
   }
 
-  // Champion celebration fanfare
-  public playChampionFanfare() {
-    if (this.isMuted || !this.ctx || this.shouldThrottle("champion_fanfare", 900)) return;
+  // Clean digital harmonic confirmation
+  public playScoreReveal(isPositive: boolean = true) {
+    if (this.isMuted || !this.ctx || this.shouldThrottle("score_reveal", 320)) return;
     try {
-      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+      const notes = isPositive ? [440, 554.37, 659.25] : [392, 329.63];
+      notes.forEach((freq, i) => {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.065);
+
+        gain.gain.setValueAtTime(0, this.ctx.currentTime + i * 0.065);
+        gain.gain.linearRampToValueAtTime(0.075, this.ctx.currentTime + i * 0.065 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.065 + 0.35);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(this.ctx.currentTime + i * 0.065);
+        osc.stop(this.ctx.currentTime + i * 0.065 + 0.38);
+      });
+    } catch {
+      // Audio fallback
+    }
+  }
+
+  // Restrained digital transition sound during ranking changes
+  public playNameplateShuffle() {
+    if (this.isMuted || !this.ctx || this.shouldThrottle("nameplate_shuffle", 450)) return;
+    try {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(220, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(340, this.ctx.currentTime + 0.18);
+
+      gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.045, this.ctx.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.22);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start();
+      osc.stop(this.ctx.currentTime + 0.24);
+    } catch {
+      // Audio fallback
+    }
+  }
+
+  // Soft digital ticks during score flip updates
+  public startSlotRoll(durationMs: number = 1400) {
+    if (this.isMuted) return;
+    this.stopSlotRoll();
+    this.init();
+    if (!this.ctx) return;
+
+    const startTime = typeof performance !== "undefined" ? performance.now() : Date.now();
+    let tickInterval = 110;
+
+    const scheduleNext = () => {
+      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const elapsed = now - startTime;
+      if (elapsed >= durationMs) {
+        this.stopSlotRoll();
+        return;
+      }
+
+      this.playSlotReelClick(1.0 + (Math.random() * 0.12 - 0.06));
+
+      if (elapsed > durationMs * 0.6) {
+        tickInterval = Math.min(240, tickInterval + 22);
+      }
+
+      this.rollTimer = setTimeout(scheduleNext, tickInterval);
+    };
+
+    scheduleNext();
+  }
+
+  // Stop digital ticks cleanly
+  public stopSlotRoll() {
+    if (this.rollTimer) {
+      clearTimeout(this.rollTimer);
+      this.rollTimer = null;
+    }
+  }
+
+  // Soft digital tick
+  public playSlotReelClick(pitchMultiplier: number = 1.0) {
+    if (this.isMuted || !this.ctx || this.shouldThrottle("slot_click", 75)) return;
+    try {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(920 * pitchMultiplier, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(480, this.ctx.currentTime + 0.018);
+
+      gain.gain.setValueAtTime(0.032, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.02);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start();
+      osc.stop(this.ctx.currentTime + 0.022);
+    } catch {
+      // Audio fallback
+    }
+  }
+
+  // Subtle confirmation tone when digits settle
+  public playSlotReelLock() {
+    if (this.isMuted || !this.ctx || this.shouldThrottle("slot_reel_lock", 60)) return;
+    try {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(660, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(440, this.ctx.currentTime + 0.055);
+
+      gain.gain.setValueAtTime(0.07, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.065);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start();
+      osc.stop(this.ctx.currentTime + 0.07);
+    } catch {
+      // Audio fallback
+    }
+  }
+
+  // Short, restrained champion fanfare
+  public playChampionFanfare() {
+    if (this.isMuted || !this.ctx || this.shouldThrottle("champion_fanfare", 1000)) return;
+    try {
+      const notes = [440, 554.37, 659.25, 880];
       notes.forEach((freq, i) => {
         if (!this.ctx) return;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
 
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.09);
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.085);
 
-        gain.gain.setValueAtTime(0, this.ctx.currentTime + i * 0.09);
-        gain.gain.linearRampToValueAtTime(0.16, this.ctx.currentTime + i * 0.09 + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.09 + 0.8);
+        gain.gain.setValueAtTime(0, this.ctx.currentTime + i * 0.085);
+        gain.gain.linearRampToValueAtTime(0.1, this.ctx.currentTime + i * 0.085 + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.085 + 0.55);
 
         osc.connect(gain);
         gain.connect(this.ctx.destination);
 
-        osc.start(this.ctx.currentTime + i * 0.09);
-        osc.stop(this.ctx.currentTime + i * 0.09 + 0.85);
+        osc.start(this.ctx.currentTime + i * 0.085);
+        osc.stop(this.ctx.currentTime + i * 0.085 + 0.6);
       });
     } catch {
       // Audio fallback

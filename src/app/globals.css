@@ -831,3 +831,382 @@ background-image:
     transform: none !important;
   }
 }
+
+/* =========================================================================
+   OBSIDIAN EVENT VISUAL SYSTEM (Royal Crimson x Dark Burgundy x Obsidian x Gold)
+   ========================================================================= */
+
+.font-obsidian-condensed {
+  font-family: var(--font-obsidian-condensed), "Oswald", var(--font-geist-sans), sans-serif;
+}
+
+.obsidian-background {
+  background-color: #070609;
+  background-image:
+    radial-gradient(ellipse 96% 96% at 50% 48%, transparent 46%, rgba(4, 3, 6, 0.88) 100%),
+    radial-gradient(ellipse 74% 32% at 50% 2%, rgba(74, 12, 26, 0.62) 0%, rgba(38, 7, 16, 0.36) 54%, transparent 84%),
+    radial-gradient(ellipse 56% 42% at 50% 43%, rgba(168, 16, 44, 0.42) 0%, rgba(110, 14, 34, 0.22) 52%, transparent 82%),
+    radial-gradient(ellipse 40% 24% at 50% 18%, rgba(240, 209, 138, 0.06) 0%, transparent 72%),
+    radial-gradient(ellipse 84% 44% at 50% 100%, rgba(168, 24, 42, 0.38) 0%, rgba(56, 10, 20, 0.45) 48%, transparent 78%),
+    linear-gradient(180deg, #1a060c 0%, #08070a 48%, #12060a 100%);
+}
+
+.obsidian-stage-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(229, 36, 62, 0.52) 0%,
+    rgba(185, 22, 48, 0.34) 42%,
+    rgba(116, 16, 37, 0.16) 78%,
+    transparent 100%
+  );
+  border-left: 1px solid rgba(238, 68, 92, 0.55);
+  border-right: 1px solid rgba(209, 173, 94, 0.35);
+  box-shadow:
+    inset 0 0 28px rgba(213, 30, 58, 0.28),
+    0 0 22px rgba(181, 30, 57, 0.16);
+}
+
+.obsidian-glass-tile {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(24, 12, 18, 0.11) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.28),
+    0 0 14px rgba(213, 30, 58, 0.08),
+    0 0 8px rgba(209, 173, 94, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.obsidian-stage-floor {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(18, 16, 20, 0.72) 32%,
+    rgba(61, 10, 23, 0.52) 68%,
+    rgba(9, 8, 11, 0.98) 100%
+  );
+}
+
+@keyframes obsidian-ambient-breathe {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.animate-obsidian-breathe {
+  animation: obsidian-ambient-breathe 8.5s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes obsidian-panel-alt-a {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes obsidian-panel-alt-b {
+  0%, 100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.52;
+  }
+}
+
+.animate-obsidian-panel-a {
+  animation: obsidian-panel-alt-a 8s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.animate-obsidian-panel-b {
+  animation: obsidian-panel-alt-b 8s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes obsidian-spotlight-sweep-left {
+  0%, 100% {
+    transform: rotate(-15deg) scaleY(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: rotate(-8deg) scaleY(1.04);
+    opacity: 0.85;
+  }
+}
+
+@keyframes obsidian-spotlight-sweep-right {
+  0%, 100% {
+    transform: rotate(15deg) scaleY(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: rotate(8deg) scaleY(1.04);
+    opacity: 0.85;
+  }
+}
+
+.animate-obsidian-spotlight-left {
+  animation: obsidian-spotlight-sweep-left 9.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-obsidian-spotlight-right {
+  animation: obsidian-spotlight-sweep-right 9.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes obsidian-node-pulse {
+  0%, 100% {
+    opacity: 0.38;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.18);
+  }
+}
+
+.animate-obsidian-node {
+  animation: obsidian-node-pulse 6.5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes obsidian-drift-slow {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 0.32;
+  }
+  50% {
+    transform: translateY(-7px);
+    opacity: 0.58;
+  }
+}
+
+.animate-obsidian-drift {
+  animation: obsidian-drift-slow 7.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes obsidian-cursor-blink {
+  0%, 49% {
+    opacity: 0.85;
+  }
+  50%, 100% {
+    opacity: 0.15;
+  }
+}
+
+.animate-obsidian-cursor {
+  animation: obsidian-cursor-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes obsidian-trace-draw {
+  0%, 100% {
+    stroke-dashoffset: 64;
+    opacity: 0.35;
+  }
+  50% {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+}
+
+.animate-obsidian-trace {
+  stroke-dasharray: 64;
+  animation: obsidian-trace-draw 8s ease-in-out infinite;
+}
+
+@keyframes obsidian-floor-shimmer {
+  0%, 100% {
+    opacity: 0.48;
+    transform: translateX(-2%);
+  }
+  50% {
+    opacity: 0.78;
+    transform: translateX(2%);
+  }
+}
+
+.animate-obsidian-floor {
+  animation: obsidian-floor-shimmer 8s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes obsidian-podium-breathe {
+  0%, 100% {
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85), 0 0 28px rgba(181, 30, 57, 0.32), 0 0 12px rgba(198, 161, 91, 0.22);
+  }
+  50% {
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9), 0 0 42px rgba(213, 30, 58, 0.48), 0 0 18px rgba(240, 209, 138, 0.32);
+  }
+}
+
+.animate-obsidian-podium {
+  animation: obsidian-podium-breathe 7.5s ease-in-out infinite;
+}
+
+@keyframes obsidian-champion-spotlight-breathe {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translateX(-50%) scaleX(0.98);
+  }
+  50% {
+    opacity: 0.96;
+    transform: translateX(-50%) scaleX(1.04);
+  }
+}
+
+.animate-obsidian-champion-spotlight {
+  animation: obsidian-champion-spotlight-breathe 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes obsidian-digit-flip {
+  0% {
+    transform: perspective(420px) rotateX(78deg) scaleY(0.92);
+    opacity: 0.35;
+  }
+  55% {
+    transform: perspective(420px) rotateX(-8deg) scaleY(1.01);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(420px) rotateX(0deg) scaleY(1);
+    opacity: 1;
+  }
+}
+
+.obsidian-score-flip {
+  animation: obsidian-digit-flip 420ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  transform-origin: center center;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+@keyframes obsidian-delta-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-obsidian-delta {
+  animation: obsidian-delta-in 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes obsidian-champion-pulse {
+  0%, 100% {
+    box-shadow: 0 0 48px rgba(213, 30, 58, 0.62), 0 0 22px rgba(240, 209, 138, 0.44), inset 0 1px 0 rgba(240, 209, 138, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 78px rgba(213, 30, 58, 0.88), 0 0 36px rgba(240, 209, 138, 0.62), inset 0 1px 0 rgba(240, 209, 138, 0.48);
+  }
+}
+
+.obsidian-champion-glow {
+  animation: obsidian-champion-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes obsidian-rank-highlight {
+  0% {
+    box-shadow: 0 0 0 rgba(198, 161, 91, 0);
+  }
+  30% {
+    box-shadow: 0 0 22px rgba(240, 209, 138, 0.55), 0 0 12px rgba(213, 30, 58, 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 rgba(198, 161, 91, 0);
+  }
+}
+
+.obsidian-rank-shuffle {
+  animation: obsidian-rank-highlight 1.8s ease-out forwards;
+}
+
+@keyframes obsidian-brand-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.obsidian-brand-reveal {
+  animation: obsidian-brand-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obsidian-score-flip,
+  .animate-obsidian-delta,
+  .obsidian-champion-glow,
+  .obsidian-rank-shuffle,
+  .obsidian-brand-reveal,
+  .animate-obsidian-breathe,
+  .animate-obsidian-panel-a,
+  .animate-obsidian-panel-b,
+  .animate-obsidian-spotlight-left,
+  .animate-obsidian-spotlight-right,
+  .animate-obsidian-node,
+  .animate-obsidian-drift,
+  .animate-obsidian-cursor,
+  .animate-obsidian-trace,
+  .animate-obsidian-floor,
+  .animate-obsidian-podium,
+  .animate-obsidian-champion-spotlight {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Additional OBSIDIAN distributed-background animation utilities */
+@keyframes obsidian-drift-y2 {
+  0%, 100% { transform: translateY(0px); opacity: 0.28; }
+  50% { transform: translateY(-5px); opacity: 0.52; }
+}
+.animate-obsidian-drift-2 {
+  animation: obsidian-drift-y2 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-obsidian-drift-2 {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Bottom standings (#4 onwards) high-contrast crimson/neutral frames */
+.obsidian-nameplate-frame-standard {
+  border: 1.5px solid #E06B80;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.82);
+}
+.obsidian-score-frame-standard {
+  border: 1.5px solid #E06B80;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.82);
+}
+
+.obsidian-standings-container-frame {
+  border: 2.5px solid #E0526B;
+  box-shadow: 0 0 0 1px rgba(255, 190, 200, 0.22), 0 12px 35px rgba(0, 0, 0, 0.88), 0 0 24px rgba(168, 16, 44, 0.25);
+}
+.obsidian-standings-row-frame {
+  border: 2px solid #CF4D66;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.8);
+}

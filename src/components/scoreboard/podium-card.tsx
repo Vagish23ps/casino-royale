@@ -49,17 +49,17 @@ export const PodiumCard = React.memo(function PodiumCard({
     const fallbackHeight = variant === "champion" ? "h-40" : "h-32";
     const fallbackBorder =
       variant === "champion"
-        ? "border-gold/40 text-gold"
+        ? "border-[#C6A15B]/70 text-[#F0D18A]"
         : variant === "silver"
-        ? "border-slate-300/40 text-slate-300"
-        : "border-casino-red/40 text-casino-red";
+        ? "border-[#C8CDD5]/60 text-[#C8CDD5]"
+        : "border-[#CD7F32]/60 text-[#E2A76F]";
     const label = variant === "champion" ? "Rank 1" : variant === "silver" ? "Rank 2" : "Rank 3";
 
     return (
       <div className="flex flex-col items-center">
         <div
           className={cn(
-            "w-full rounded-2xl border border-dashed flex items-center justify-center text-xs uppercase",
+            "w-full rounded-2xl border border-dashed flex items-center justify-center text-xs uppercase bg-[#121014]/65 backdrop-blur-md font-obsidian-condensed font-semibold tracking-wider",
             fallbackHeight,
             fallbackBorder
           )}
@@ -74,42 +74,60 @@ export const PodiumCard = React.memo(function PodiumCard({
 
   if (variant === "champion") {
     return (
-      <div className="flex flex-col items-center -translate-y-3 sm:-translate-y-7 transition-all duration-700 ease-out z-10 relative">
-        {/* Golden Spotlight from above illuminating Rank 1 */}
-        <div className="absolute -top-36 left-1/2 -translate-x-1/2 w-72 sm:w-88 h-[400px] bg-gradient-to-b from-amber-200/25 via-gold/15 to-transparent blur-2xl pointer-events-none animate-champion-spotlight -z-10" />
+      <div className="flex flex-col items-center -translate-y-2 sm:-translate-y-5 transition-all duration-700 ease-out z-10 relative">
+        {/* Prominent Crimson Spotlight Beam above Rank 1 */}
+        <div
+          className={cn(
+            "absolute -top-36 left-1/2 w-72 sm:w-96 h-[420px] blur-2xl pointer-events-none -z-10 transition-opacity duration-700 animate-obsidian-champion-spotlight",
+            crownCelebration ? "opacity-100" : "opacity-85"
+          )}
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(213, 30, 58, 0.55) 0%, rgba(181, 30, 57, 0.28) 46%, rgba(116, 16, 37, 0.1) 78%, transparent 94%)",
+          }}
+        />
+
+        {/* Soft Radial Crimson Glow behind Champion Card */}
+        <div
+          className={cn(
+            "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[125%] h-[115%] rounded-full blur-2xl pointer-events-none -z-10 transition-opacity duration-700",
+            crownCelebration ? "opacity-95" : "opacity-70"
+          )}
+          style={{
+            background:
+              "radial-gradient(circle, rgba(213, 30, 58, 0.38) 0%, rgba(181, 30, 57, 0.18) 54%, transparent 78%)",
+          }}
+        />
 
         <div
           className={cn(
-            "w-full rounded-3xl border-2 border-[#f0c85a] bg-gradient-to-b from-[#281a08]/98 via-[#150d05]/98 to-[#060404]/98 backdrop-blur-xl p-4 sm:p-6 text-center space-y-2.5 transition-all duration-700 relative",
+            "w-full rounded-3xl border-2 border-[#C6A15B] bg-[#16070d]/78 backdrop-blur-xl p-4 sm:p-6 text-center space-y-2.5 transition-all duration-700 relative",
             crownCelebration
-              ? "ring-4 ring-gold shadow-[0_0_80px_rgba(240,200,90,0.85)] scale-105"
-              : "shadow-[0_0_55px_rgba(212,168,67,0.45)]"
+              ? "obsidian-champion-glow ring-2 ring-[#F0D18A] scale-[1.03]"
+              : "animate-obsidian-podium",
+            shiftInfo && "obsidian-rank-shuffle"
           )}
         >
-          {/* Golden Shimmer Sweep in inner clipped container */}
+          {/* Metallic Gold Top Rim & Restrained Crimson Inner Glow */}
           <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
-            <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-gold/12 to-transparent animate-shimmer-sweep" />
+            <div className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#F0D18A]/90 to-transparent" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(213,30,58,0.22),transparent_65%)]" />
           </div>
 
           {/* Rank Shift Indicator */}
           {shiftInfo && (
-            <div className="absolute top-2.5 right-2.5 flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-gold/30 text-gold-bright border border-gold shadow-lg animate-bounce z-20">
-              <TrendingUp className="w-3.5 h-3.5 text-gold-bright" />
+            <div className="absolute top-2.5 right-2.5 flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#3D0A17]/90 text-[#F0D18A] border border-[#C6A15B] shadow-lg z-20">
+              <TrendingUp className="w-3.5 h-3.5 text-[#F0D18A]" />
               <span>NEW LEADER</span>
             </div>
           )}
 
-          {/* Stationary Gold Crown Badge with Aura */}
-          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gradient-to-b from-gold/40 to-gold/10 border-2 border-[#f0c85a] text-gold flex items-center justify-center mx-auto shadow-[0_0_28px_rgba(240,200,90,0.6)]">
-            <Crown
-              className={cn(
-                "w-6 h-6 sm:w-9 sm:h-9 text-gold-bright",
-                crownCelebration ? "animate-bounce" : "animate-crown-glow"
-              )}
-            />
+          {/* Gold Crown Badge */}
+          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gradient-to-b from-[#B51E39]/45 to-[#16070d]/90 border-2 border-[#C6A15B] text-[#F0D18A] flex items-center justify-center mx-auto shadow-[0_0_24px_rgba(213,30,58,0.5),inset_0_1px_2px_rgba(240,209,138,0.35)]">
+            <Crown className="w-6 h-6 sm:w-9 sm:h-9 text-[#F0D18A] drop-shadow-[0_0_10px_rgba(240,209,138,0.45)]" />
           </div>
 
-          <span className="text-[11px] sm:text-xs font-black text-gold uppercase tracking-widest block font-mono">
+          <span className="text-xs sm:text-sm font-semibold text-[#F0D18A] uppercase tracking-widest block font-obsidian-condensed">
             Rank 1 • Champion
           </span>
 
@@ -128,8 +146,8 @@ export const PodiumCard = React.memo(function PodiumCard({
               className="w-full max-w-[220px] sm:max-w-[270px]"
             />
 
-            {/* Mechanical Slot Machine Number Reel for Rank 1 */}
-            <div className="pt-2.5 border-t border-gold/45 flex justify-center w-full">
+            {/* Gold-Framed Digital Flip-Counter for Rank 1 */}
+            <div className="pt-2.5 border-t border-[#C6A15B]/35 flex justify-center w-full">
               <SlotScoreReel
                 value={currentScore}
                 delta={scoreDelta}
@@ -142,8 +160,8 @@ export const PodiumCard = React.memo(function PodiumCard({
           </div>
         </div>
 
-        {/* Royal Gold Pedestal Base */}
-        <div className="hidden sm:block w-5/6 h-6 bg-gradient-to-r from-gold/30 via-gold/60 to-gold/30 border-x border-b border-gold/70 rounded-b-2xl shadow-[0_8px_25px_rgba(212,168,67,0.4)] animate-pedestal-gold" />
+        {/* Gold-Trimmed Crimson Pedestal Base */}
+        <div className="hidden sm:block w-5/6 h-5 bg-gradient-to-r from-[#3D0A17]/80 via-[#B51E39]/70 to-[#3D0A17]/80 border-x border-b border-[#C6A15B]/80 rounded-b-2xl shadow-[0_8px_24px_rgba(181,30,57,0.4)]" />
       </div>
     );
   }
@@ -151,21 +169,24 @@ export const PodiumCard = React.memo(function PodiumCard({
   if (variant === "silver") {
     return (
       <div className="flex flex-col items-center transition-all duration-700 ease-out">
-        <div className="w-full rounded-2xl border-2 border-slate-300/70 bg-gradient-to-b from-[#181d26]/95 via-[#0e1218]/95 to-[#06080c]/98 backdrop-blur-xl p-3 sm:p-5 text-center space-y-2 shadow-[0_10px_30px_rgba(0,0,0,0.7)] hover:border-slate-200 transition-all duration-500 relative">
-          {/* Metallic Shimmer Sweep in inner clipped container */}
-          <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
-            <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-white/8 to-transparent animate-shimmer-sweep" />
-          </div>
+        <div
+          className={cn(
+            "w-full rounded-2xl border-2 border-[#C8CDD5]/85 bg-[#121014]/78 backdrop-blur-xl p-3 sm:p-5 text-center space-y-2 shadow-[0_12px_30px_rgba(0,0,0,0.85),0_0_20px_rgba(200,205,213,0.16)] hover:border-[#F7F5F2] transition-all duration-500 relative",
+            shiftInfo && "obsidian-rank-shuffle border-[#F0D18A]"
+          )}
+        >
+          {/* Silver Top Rim Highlight */}
+          <div className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#C8CDD5]/75 to-transparent pointer-events-none" />
 
           {/* Rank Shift Indicator */}
           {shiftInfo && (
-            <div className="absolute top-2 right-2 flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald/20 text-emerald-300 border border-emerald/50 animate-bounce z-20">
+            <div className="absolute top-2 right-2 flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-[#09080B]/90 text-[#F7F5F2] border border-[#C8CDD5]/75 z-20">
               {shiftInfo.direction === "up" ? (
                 <TrendingUp className="w-3 h-3 text-emerald-400" />
               ) : (
-                <TrendingDown className="w-3 h-3 text-casino-red" />
+                <TrendingDown className="w-3 h-3 text-[#D51E3A]" />
               )}
-              <span>
+              <span className={shiftInfo.direction === "up" ? "text-emerald-300" : "text-red-300"}>
                 {shiftInfo.direction === "up"
                   ? `▲ ${shiftInfo.from - shiftInfo.to}`
                   : `▼ ${shiftInfo.to - shiftInfo.from}`}
@@ -173,12 +194,12 @@ export const PodiumCard = React.memo(function PodiumCard({
             </div>
           )}
 
-          {/* Stationary Trophy & Rank Badge */}
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-300/20 border border-slate-300/60 text-slate-100 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(148,163,184,0.35)]">
-            <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-slate-100" />
+          {/* Silver Trophy Badge */}
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-b from-[#C8CDD5]/25 to-[#121014]/90 border border-[#C8CDD5]/80 text-[#C8CDD5] flex items-center justify-center mx-auto shadow-[0_0_16px_rgba(200,205,213,0.2)]">
+            <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-[#F7F5F2]" />
           </div>
 
-          <span className="text-[10px] sm:text-xs font-bold text-slate-300 uppercase tracking-widest block font-mono">
+          <span className="text-[11px] sm:text-xs font-semibold text-[#C8CDD5] uppercase tracking-widest block font-obsidian-condensed">
             Rank 2 • Silver
           </span>
 
@@ -197,8 +218,8 @@ export const PodiumCard = React.memo(function PodiumCard({
               className="w-full max-w-[210px] sm:max-w-[250px]"
             />
 
-            {/* Mechanical Slot Machine Number Reel for Rank 2 */}
-            <div className="pt-2 border-t border-slate-400/25 flex justify-center w-full">
+            {/* Silver-Framed Digital Flip-Counter for Rank 2 */}
+            <div className="pt-2 border-t border-[#C8CDD5]/25 flex justify-center w-full">
               <SlotScoreReel
                 value={currentScore}
                 delta={scoreDelta}
@@ -212,7 +233,7 @@ export const PodiumCard = React.memo(function PodiumCard({
         </div>
 
         {/* Silver Pedestal Base */}
-        <div className="hidden sm:block w-4/5 h-4 bg-gradient-to-r from-slate-400/20 via-slate-300/40 to-slate-400/20 border-x border-b border-slate-300/50 rounded-b-xl shadow-md" />
+        <div className="hidden sm:block w-4/5 h-4 bg-gradient-to-r from-[#121014]/80 via-[#C8CDD5]/35 to-[#121014]/80 border-x border-b border-[#C8CDD5]/60 rounded-b-xl shadow-md" />
       </div>
     );
   }
@@ -220,21 +241,24 @@ export const PodiumCard = React.memo(function PodiumCard({
   // Bronze variant (Rank 3)
   return (
     <div className="flex flex-col items-center transition-all duration-700 ease-out">
-      <div className="w-full rounded-2xl border-2 border-casino-red/70 bg-gradient-to-b from-[#280c10]/95 via-[#150608]/95 to-[#080204]/98 backdrop-blur-xl p-3 sm:p-5 text-center space-y-2 shadow-[0_10px_30px_rgba(0,0,0,0.7)] hover:border-casino-red transition-all duration-500 relative">
-        {/* Metallic Shimmer Sweep in inner clipped container */}
-        <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
-          <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-amber-400/8 to-transparent animate-shimmer-sweep" />
-        </div>
+      <div
+        className={cn(
+          "w-full rounded-2xl border-2 border-[#CD7F32]/85 bg-[#150a0d]/78 backdrop-blur-xl p-3 sm:p-5 text-center space-y-2 shadow-[0_12px_30px_rgba(0,0,0,0.85),0_0_20px_rgba(205,127,50,0.2)] hover:border-[#E2A76F] transition-all duration-500 relative",
+          shiftInfo && "obsidian-rank-shuffle border-[#F0D18A]"
+        )}
+      >
+        {/* Bronze Top Rim Highlight */}
+        <div className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#E2A76F]/65 to-transparent pointer-events-none" />
 
         {/* Rank Shift Indicator */}
         {shiftInfo && (
-          <div className="absolute top-2 right-2 flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/50 animate-bounce z-20">
+          <div className="absolute top-2 right-2 flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-[#09080B]/90 text-[#F7F5F2] border border-[#CD7F32]/80 z-20">
             {shiftInfo.direction === "up" ? (
-              <TrendingUp className="w-3 h-3 text-amber-400" />
+              <TrendingUp className="w-3 h-3 text-emerald-400" />
             ) : (
-              <TrendingDown className="w-3 h-3 text-casino-red" />
+              <TrendingDown className="w-3 h-3 text-[#D51E3A]" />
             )}
-            <span>
+            <span className={shiftInfo.direction === "up" ? "text-emerald-300" : "text-red-300"}>
               {shiftInfo.direction === "up"
                 ? `▲ ${shiftInfo.from - shiftInfo.to}`
                 : `▼ ${shiftInfo.to - shiftInfo.from}`}
@@ -242,12 +266,12 @@ export const PodiumCard = React.memo(function PodiumCard({
           </div>
         )}
 
-        {/* Stationary Medal & Rank Badge */}
-        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-casino-red/25 border border-casino-red/60 text-[#ffb399] flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(192,57,43,0.4)]">
-          <Medal className="w-5 h-5 sm:w-6 sm:h-6 text-[#ffb399]" />
+        {/* Bronze Medal Badge */}
+        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-b from-[#CD7F32]/30 to-[#150a0d]/90 border border-[#CD7F32]/80 text-[#E2A76F] flex items-center justify-center mx-auto shadow-[0_0_16px_rgba(205,127,50,0.28)]">
+          <Medal className="w-5 h-5 sm:w-6 sm:h-6 text-[#E2A76F]" />
         </div>
 
-        <span className="text-[10px] sm:text-xs font-bold text-red-300 uppercase tracking-widest block font-mono">
+        <span className="text-[11px] sm:text-xs font-semibold text-[#E2A76F] uppercase tracking-widest block font-obsidian-condensed">
           Rank 3 • Bronze
         </span>
 
@@ -266,8 +290,8 @@ export const PodiumCard = React.memo(function PodiumCard({
             className="w-full max-w-[210px] sm:max-w-[250px]"
           />
 
-          {/* Mechanical Slot Machine Number Reel for Rank 3 */}
-          <div className="pt-2 border-t border-casino-red/35 flex justify-center w-full">
+          {/* Bronze-Framed Digital Flip-Counter for Rank 3 */}
+          <div className="pt-2 border-t border-[#CD7F32]/30 flex justify-center w-full">
             <SlotScoreReel
               value={currentScore}
               delta={scoreDelta}
@@ -280,8 +304,8 @@ export const PodiumCard = React.memo(function PodiumCard({
         </div>
       </div>
 
-      {/* Bronze / Red Pedestal Base */}
-      <div className="hidden sm:block w-4/5 h-4 bg-gradient-to-r from-casino-red/30 via-amber-600/40 to-casino-red/30 border-x border-b border-casino-red/50 rounded-b-xl shadow-md" />
+      {/* Bronze Pedestal Base */}
+      <div className="hidden sm:block w-4/5 h-4 bg-gradient-to-r from-[#150a0d]/80 via-[#CD7F32]/35 to-[#150a0d]/80 border-x border-b border-[#CD7F32]/65 rounded-b-xl shadow-md" />
     </div>
   );
 });
